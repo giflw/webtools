@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if title %}{{ title }} · {{ site.name }}{% else %}{{ site.name }}{% endif %}</title>
+    <meta name="description" content="{{ description or site.description }}">
+    <style>
+      :root {
+        --color-background: {{ site.theme.background | safe }};
+        --color-surface: {{ site.theme.surface | safe }};
+        --color-text: {{ site.theme.text | safe }};
+        --color-muted: {{ site.theme.muted | safe }};
+        --color-accent: {{ site.theme.accent | safe }};
+        --color-accent-text: {{ site.theme.accentText | safe }};
+        --color-border: {{ site.theme.border | safe }};
+        --font-family: {{ site.theme.fontFamily | safe }};
+      }
+    </style>
+    <link rel="stylesheet" href="{{ '/assets/css/theme.css' | url }}">
+    {% if styles %}
+    {% for style in styles %}
+    <link rel="stylesheet" href="{{ style | url }}">
+    {% endfor %}
+    {% endif %}
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="site-brand" href="{{ '/' | url }}">{{ site.name }}</a>
+        <nav aria-label="Primary">
+          <ul class="nav-list">
+            <li><a href="{{ '/' | url }}">Catalog</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" class="container page-main" tabindex="-1">
+      {{ content | safe }}
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <p>{{ site.name }} — {{ site.description }}</p>
+      </div>
+    </footer>
+    {% if scripts %}
+    {% for script in scripts %}
+    <script type="module" src="{{ script | url }}"></script>
+    {% endfor %}
+    {% endif %}
+  </body>
+</html>

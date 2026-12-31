@@ -1,0 +1,119 @@
+# Webtools
+
+A static portfolio of small browser tools, built with [Eleventy](https://www.11ty.dev/) and published on GitHub Pages. All tool logic runs in the visitor's browser; there is no backend, database, account system, analytics, or stored user data.
+
+The initial catalog contains one tool: **YouTube Playlist Builder**, which turns a title and a list of YouTube links or video IDs into one shareable playlist link and can discover videos through public Invidious instances.
+
+## Requirements
+
+- Node.js 22 or newer and npm. The local environment was verified with Node 26 and npm 11.
+- For browser tests, Playwright Chromium (`npx playwright install chromium`).
+
+## Local development
+
+```bash
+npm install
+npx playwright install chromium
+npm run serve
+```
+
+`npm run serve` starts Eleventy at `http://localhost:8080/`.
+
+- Catalog: `http://localhost:8080/`
+- Playlist Builder: `http://localhost:8080/tools/playlist-builder/`
+
+Build the static output into `_site/`:
+
+```bash
+npm run build
+```
+
+The output is plain HTML, CSS, and ES-module JavaScript. No server runtime is needed in production.
+
+## Tests
+
+```bash
+npm run test:unit   # Node test runner: pure parsing, playlist URL, Invidious helpers
+npm run test:e2e    # Playwright Chromium with mocked Invidious endpoints
+npm test            # unit + E2E + build
+```
+
+Playwright mocks `api.invidious.io` and the selected Invidious hosts, so the automated tests do not depend on third-party instance availability. One manual smoke check against live public instances can be useful, but public instances may change, disable API/CORS, or block framing at any time.
+
+## Central site configuration and catalog
+
+- `src/_data/site.json` holds the shared site name, description, and theme tokens. The base layout emits these values as CSS custom properties, so editing this file updates every page.
+- `src/_data/tools.json` is the catalog. The home page renders one card per entry with name, description, and a link to the tool's dedicated page.
+- `src/_includes/layouts/base.njk` is the shared page shell (header, navigation, footer, skip link, landmarks).
+- `src/assets/css/theme.css` is the shared responsive portfolio theme.
+
+### Adding a new tool
+
+1. Create a page under `src/tools/`, for example `src/tools/example.njk`:
+
+   ```njk
+   ---
+   layout: layouts/base.njk
+   title: Example Tool
+   description: A short description for the Example Tool page.
+   ---
+
+   <div class="page-heading">
+     <h1>Example Tool</h1>
+     <p class="lead">What this tool does.</p>
+   </div>
+
+   <!-- tool markup; add `styles` and `scripts` front matter lists for assets -->
+   ```
+
+2. Register it in `src/_data/tools.json`:
+
+   ```json
+   {
+     "id": "example",
+     "name": "Example Tool",
+     "description": "What this tool does, shown on the catalog card.",
+     "url": "/tools/example/",
+     "status": "available"
+   }
+   ```
+
+3. Rebuild. The new card appears on the home page and links to `/tools/example/`; no shared layout or theme changes are needed.
+
+## GitHub Pages and `BASE_PATH`
+
+The repository is configured as a GitHub Pages project site under `/webtools/`. Eleventy's `pathPrefix` comes from the `BASE_PATH` environment variable, defaulting to `/`.
+
+```bash
+BASE_PATH=/webtools/ npm run build
+```
+
+All internal links and asset URLs go through Eleventy's `url` filter, so they resolve under whichever base path is configured. To preview the project-site build locally, serve `_site/` under the `/webtools/` prefix (or set `BASE_PATH=/` when serving at the root). The GitHub Actions workflow in `.github/workflows/pages.yml` verifies pull requests and deploys `_site/` to GitHub Pages from `main` using `/webtools/`.
+
+If a custom domain is attached and the site is served from the root, change the workflow build environment to `BASE_PATH: /`.
+
+## YouTube playlist link behavior
+
+The manual form parses entries separated by newlines or commas. Supported inputs include bare 11-character video IDs and YouTube watch, `youtu.be`, Shorts, embed, live, and `/v/` links on supported YouTube domains (including `m.`, `music.`, and `youtube-nocookie.com`), with extra query parameters, timestamps, and fragments ignored. Invalid entries are identified and excluded; duplicate video IDs are kept once at their first occurrence.
+
+The generated link uses YouTube's `watch_videos` form:
+
+```text
+https://www.youtube.com/watch_videos?video_ids=<comma-separated IDs>&title=<URL-encoded title>
+```
+
+Opening it creates a temporary playlist on YouTube with the entered title and does not require sign-in or save a permanent playlist to the visitor's library. If the URL would exceed 2048 characters, generation is blocked with an explanation instead of producing a broken or truncated link.
+
+## Embedded Invidious mode and fallbacks
+
+Embedded browsing uses public Invidious instances instead of framing YouTube's full site (YouTube blocks framing, and cross-origin iframe URLs cannot be read). The tool:
+
+1. Fetches the official public instances list from `https://api.invidious.io/instances.json?sort_by=type,users` and keeps public HTTPS instances.
+2. Provides an **Invidious instance** selector with the active host marked and status hints for instances reported as unavailable, API-disabled, or CORS-disabled.
+3. Searches via `GET {host}/api/v1/search?q=<query>&type=video` or browses `GET {host}/api/v1/trending?type=video` and lists normalized video results in the page.
+4. Plays the selected result in `{host}/embed/<videoId>` and tracks that current video in tool state.
+5. Adds the tracked current video to the playlist as a standard YouTube watch URL and updates the generated playlist link immediately.
+
+If the official instance list, a selected instance's API, or the embedded player fails or is blocked, the page shows a clear error or fallback message with retry or instance-switching options, offers an **Open on YouTube** link, and keeps the manual playlist form fully usable. The player fallback note is shown near the player, and a load timeout surfaces a warning within 5 seconds.
+
+State is session-only and in memory: closing/reopening embedded mode preserves the selected host, search results, current video, playlist title, entries, and generated link; reloading the page resets everything. No titles or video lists are sent anywhere except the visitor's own browser requests to `api.invidious.io`, the selected Invidious instance, and links the visitor chooses to open on YouTube.

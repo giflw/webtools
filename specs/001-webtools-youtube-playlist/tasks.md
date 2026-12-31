@@ -28,10 +28,10 @@ description: "Task list for Webtools Catalog and YouTube Playlist Builder"
 
 **Purpose**: Project initialization and shared tooling
 
-- [ ] T001 Create the npm project manifest and install dependencies in `package.json` and `package-lock.json` (Eleventy 3.2.0, Playwright 1.66.1, Node >= 22; scripts `build`, `serve`, `test:unit`, `test:e2e`, `test`)
-- [ ] T002 [P] Add repository ignores for dependencies/build/test output in `.gitignore`
-- [ ] T003 [P] Configure Eleventy in `eleventy.config.js` (input `src`, output `_site`, Nunjucks, passthrough assets, `pathPrefix` from `BASE_PATH` defaulting to `/`)
-- [ ] T004 [P] Configure Playwright in `playwright.config.js` (Chromium, `tests/e2e` testDir, local Eleventy web server on port 8080, base URL `http://localhost:8080/`)
+- [X] T001 Create the npm project manifest and install dependencies in `package.json` and `package-lock.json` (Eleventy 3.2.0, Playwright 1.66.1, Node >= 22; scripts `build`, `serve`, `test:unit`, `test:e2e`, `test`)
+- [X] T002 [P] Add repository ignores for dependencies/build/test output in `.gitignore`
+- [X] T003 [P] Configure Eleventy in `eleventy.config.js` (input `src`, output `_site`, Nunjucks, passthrough assets, `pathPrefix` from `BASE_PATH` defaulting to `/`)
+- [X] T004 [P] Configure Playwright in `playwright.config.js` (Chromium, `tests/e2e` testDir, local Eleventy web server on port 8080, base URL `http://localhost:8080/`)
 
 ---
 
@@ -41,9 +41,9 @@ description: "Task list for Webtools Catalog and YouTube Playlist Builder"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T005 Create central site identity and theme data in `src/_data/site.json` per `data-model.md` fields `SiteConfig.name`, `SiteConfig.description`, `SiteConfig.theme.background`, `SiteConfig.theme.surface`, `SiteConfig.theme.text`, `SiteConfig.theme.muted`, `SiteConfig.theme.accent`, `SiteConfig.theme.accentText`, `SiteConfig.theme.border`, `SiteConfig.theme.fontFamily`
-- [ ] T006 [P] Create the shared base layout in `src/_includes/layouts/base.njk` with site title/description from `site.json`, CSS custom properties for theme tokens, header/nav/footer landmarks, skip-to-content link, and Eleventy `url` filter for all internal links/assets
-- [ ] T007 [P] Create the shared responsive portfolio stylesheet in `src/assets/css/theme.css` using the theme custom properties, accessible contrast/focus styles, catalog card layout, and no-horizontal-scroll behavior from 360 px to 1920 px per `data-model.md` `SiteConfig.theme.text`, `SiteConfig.theme.muted`, `SiteConfig.theme.accent`, `SiteConfig.theme.accentText`
+- [X] T005 Create central site identity and theme data in `src/_data/site.json` per `data-model.md` fields `SiteConfig.name`, `SiteConfig.description`, `SiteConfig.theme.background`, `SiteConfig.theme.surface`, `SiteConfig.theme.text`, `SiteConfig.theme.muted`, `SiteConfig.theme.accent`, `SiteConfig.theme.accentText`, `SiteConfig.theme.border`, `SiteConfig.theme.fontFamily`
+- [X] T006 [P] Create the shared base layout in `src/_includes/layouts/base.njk` with site title/description from `site.json`, CSS custom properties for theme tokens, header/nav/footer landmarks, skip-to-content link, and Eleventy `url` filter for all internal links/assets
+- [X] T007 [P] Create the shared responsive portfolio stylesheet in `src/assets/css/theme.css` using the theme custom properties, accessible contrast/focus styles, catalog card layout, and no-horizontal-scroll behavior from 360 px to 1920 px per `data-model.md` `SiteConfig.theme.text`, `SiteConfig.theme.muted`, `SiteConfig.theme.accent`, `SiteConfig.theme.accentText`
 
 **Checkpoint**: Shared site config, layout, and theme are ready for catalog and tool pages.
 
@@ -59,13 +59,13 @@ description: "Task list for Webtools Catalog and YouTube Playlist Builder"
 
 > Write these tests first and confirm they fail before implementing the story pages.
 
-- [ ] T008 [P] [US1] Write Playwright catalog E2E tests in `tests/e2e/catalog.spec.js` covering catalog item name/description/link, navigation to `/tools/playlist-builder/`, shared header/theme presence, semantic landmarks/keyboard navigation, and no horizontal scroll at 360 px and 1920 px
+- [X] T008 [P] [US1] Write Playwright catalog E2E tests in `tests/e2e/catalog.spec.js` covering catalog item name/description/link, navigation to `/tools/playlist-builder/`, shared header/theme presence, semantic landmarks/keyboard navigation, and no horizontal scroll at 360 px and 1920 px
 
 ### Implementation for User Story 1
 
-- [ ] T009 [P] [US1] Create the catalog data file `src/_data/tools.json` with the initial YouTube Playlist Builder entry, conforming to `data-model.md` `Tool.id`, `Tool.name`, `Tool.description`, `Tool.url`, and `Tool.status`
-- [ ] T010 [US1] Create the catalog home page `src/index.njk` using the base layout to render one card per `tools.json` entry with linked name and visible description, plus an empty-catalog message (depends on T009)
-- [ ] T011 [P] [US1] Create the dedicated tool page shell `src/tools/playlist-builder.njk` at `/tools/playlist-builder/` using the base layout with heading and description; form and embedded sections are added in later stories
+- [X] T009 [P] [US1] Create the catalog data file `src/_data/tools.json` with the initial YouTube Playlist Builder entry, conforming to `data-model.md` `Tool.id`, `Tool.name`, `Tool.description`, `Tool.url`, and `Tool.status`
+- [X] T010 [US1] Create the catalog home page `src/index.njk` using the base layout to render one card per `tools.json` entry with linked name and visible description, plus an empty-catalog message (depends on T009)
+- [X] T011 [P] [US1] Create the dedicated tool page shell `src/tools/playlist-builder.njk` at `/tools/playlist-builder/` using the base layout with heading and description; form and embedded sections are added in later stories
 
 **Checkpoint**: User Story 1 is independently testable: catalog, navigation, dedicated page, shared theme.
 
@@ -81,17 +81,17 @@ description: "Task list for Webtools Catalog and YouTube Playlist Builder"
 
 > Write these tests first and confirm they fail before implementing the story logic/UI.
 
-- [ ] T012 [P] [US2] Write Node unit tests for YouTube parsing and playlist URL construction in `tests/unit/youtube.test.mjs` covering all supported link forms/bare IDs, newline/comma splitting, invalid/playlist-only URL reasons, dedupe/order, title encoding, and 2048-character length guard
-- [ ] T013 [P] [US2] Write Node unit tests for playlist state derivation in `tests/unit/playlist-state.test.mjs` covering `PlaylistDraft` fields, validation errors, invalid/duplicate lists, link updates on input changes, and generated-link availability rules
-- [ ] T014 [P] [US2] Write Playwright manual-form E2E tests in `tests/e2e/playlist-builder.spec.js` covering labels/help text, valid/invalid/duplicate entries, live playlist link, copy/open controls, empty-title/no-valid-video/length-overflow blocking, keyboard operation, and live status announcements
+- [X] T012 [P] [US2] Write Node unit tests for YouTube parsing and playlist URL construction in `tests/unit/youtube.test.mjs` covering all supported link forms/bare IDs, newline/comma splitting, invalid/playlist-only URL reasons, dedupe/order, title encoding, and 2048-character length guard
+- [X] T013 [P] [US2] Write Node unit tests for playlist state derivation in `tests/unit/playlist-state.test.mjs` covering `PlaylistDraft` fields, validation errors, invalid/duplicate lists, link updates on input changes, and generated-link availability rules
+- [X] T014 [P] [US2] Write Playwright manual-form E2E tests in `tests/e2e/playlist-builder.spec.js` covering labels/help text, valid/invalid/duplicate entries, live playlist link, copy/open controls, empty-title/no-valid-video/length-overflow blocking, keyboard operation, and live status announcements
 
 ### Implementation for User Story 2
 
-- [ ] T015 [US2] Implement pure YouTube input parsing, validation, deduplication, and playlist URL building in `src/assets/js/lib/youtube.js` per `contracts/external-services.md` and `data-model.md` `VideoEntry.raw`, `VideoEntry.videoId`, `VideoEntry.status`, `VideoEntry.reason`, `VideoEntry.source`, `PlaylistDraft.playlistUrl`
-- [ ] T016 [US2] Implement playlist state derivation in `src/assets/js/lib/playlist-state.js` conforming to `data-model.md` `PlaylistDraft.title`, `PlaylistDraft.entriesText`, `PlaylistDraft.entries`, `PlaylistDraft.validVideoIds`, `PlaylistDraft.invalidEntries`, `PlaylistDraft.duplicateEntries`, `PlaylistDraft.playlistUrl`, `PlaylistDraft.validationErrors`, `PlaylistDraft.hasAttemptedGenerate` and the validation rules in `data-model.md`
-- [ ] T017 [US2] Add the manual playlist form, result link, copy/open controls, error summary, help text, and ARIA live regions to `src/tools/playlist-builder.njk` per `contracts/ui-contract.md` (depends on T011)
-- [ ] T018 [P] [US2] Create `src/assets/css/playlist-builder.css` with responsive accessible styles for the manual form, result panel, buttons, validation summary, and status regions (depends on T017 markup)
-- [ ] T019 [US2] Implement manual-form DOM wiring in `src/assets/js/playlist-builder.js` using `youtube.js`/`playlist-state.js`: derive/render state, submit validation/focus handling, copy-to-clipboard with fallback announcement, open-on-YouTube new-tab link, invalid/duplicate summaries, and input-driven link updates (depends on T015, T016, T017)
+- [X] T015 [US2] Implement pure YouTube input parsing, validation, deduplication, and playlist URL building in `src/assets/js/lib/youtube.js` per `contracts/external-services.md` and `data-model.md` `VideoEntry.raw`, `VideoEntry.videoId`, `VideoEntry.status`, `VideoEntry.reason`, `VideoEntry.source`, `PlaylistDraft.playlistUrl`
+- [X] T016 [US2] Implement playlist state derivation in `src/assets/js/lib/playlist-state.js` conforming to `data-model.md` `PlaylistDraft.title`, `PlaylistDraft.entriesText`, `PlaylistDraft.entries`, `PlaylistDraft.validVideoIds`, `PlaylistDraft.invalidEntries`, `PlaylistDraft.duplicateEntries`, `PlaylistDraft.playlistUrl`, `PlaylistDraft.validationErrors`, `PlaylistDraft.hasAttemptedGenerate` and the validation rules in `data-model.md`
+- [X] T017 [US2] Add the manual playlist form, result link, copy/open controls, error summary, help text, and ARIA live regions to `src/tools/playlist-builder.njk` per `contracts/ui-contract.md` (depends on T011)
+- [X] T018 [P] [US2] Create `src/assets/css/playlist-builder.css` with responsive accessible styles for the manual form, result panel, buttons, validation summary, and status regions (depends on T017 markup)
+- [X] T019 [US2] Implement manual-form DOM wiring in `src/assets/js/playlist-builder.js` using `youtube.js`/`playlist-state.js`: derive/render state, submit validation/focus handling, copy-to-clipboard with fallback announcement, open-on-YouTube new-tab link, invalid/duplicate summaries, and input-driven link updates (depends on T015, T016, T017)
 
 **Checkpoint**: User Stories 1 and 2 work independently: catalog plus complete manual playlist builder.
 
@@ -107,17 +107,17 @@ description: "Task list for Webtools Catalog and YouTube Playlist Builder"
 
 > Write these tests first and confirm they fail before implementing the embedded mode.
 
-- [ ] T020 [P] [US3] Write Node unit tests in `tests/unit/invidious.test.mjs` for official instances-list parsing/filtering/dedupe/unknown flags/default-host selection, search/trending/embed/YouTube URL builders, result filtering/normalization, and timeout/error classification
-- [ ] T021 [P] [US3] Write Playwright embedded-mode E2E tests in `tests/e2e/invidious-browser.spec.js` with mocked `api.invidious.io` and instance routes covering list loading/retry/error, host selector options/default/switch, search/trending loading/ready/empty/error/retry, result selection/player iframe src/current-video label, add-to-playlist/duplicate/no-video, host-switch preservation/stale clearing, close/reopen preservation, and player fallback/open-YouTube link
+- [X] T020 [P] [US3] Write Node unit tests in `tests/unit/invidious.test.mjs` for official instances-list parsing/filtering/dedupe/unknown flags/default-host selection, search/trending/embed/YouTube URL builders, result filtering/normalization, and timeout/error classification
+- [X] T021 [P] [US3] Write Playwright embedded-mode E2E tests in `tests/e2e/invidious-browser.spec.js` with mocked `api.invidious.io` and instance routes covering list loading/retry/error, host selector options/default/switch, search/trending loading/ready/empty/error/retry, result selection/player iframe src/current-video label, add-to-playlist/duplicate/no-video, host-switch preservation/stale clearing, close/reopen preservation, and player fallback/open-YouTube link
 
 ### Implementation for User Story 3
 
-- [ ] T022 [P] [US3] Implement Invidious helper module in `src/assets/js/lib/invidious.js` per `contracts/external-services.md` and `data-model.md` fields `InvidiousInstance.host`, `InvidiousInstance.uri`, `InvidiousInstance.apiSupported`, `InvidiousInstance.corsSupported`, `InvidiousInstance.down`, `SearchResult.videoId`, `SearchResult.title`, `SearchResult.author`, `SearchResult.thumbnail`, `CurrentVideo.videoId`, `CurrentVideo.title`, `CurrentVideo.author`, `CurrentVideo.thumbnail` (fetch with timeout/abort, HTTPS host validation, safe URL builders, result normalization)
-- [ ] T023 [P] [US3] Add embedded Invidious mode markup to `src/tools/playlist-builder.njk` per `contracts/ui-contract.md`: toggle, host selector, instance loading/error/retry status, search input/submit, browse-trending button, results list/status/retry, player iframe/placeholder, current-video label, add-current-video button, YouTube fallback link, and live status regions
-- [ ] T024 [P] [US3] Extend `src/assets/css/playlist-builder.css` with responsive accessible styles for embedded mode panel, host selector, search/browse controls, results list, player fallback, and status messages
-- [ ] T025 [US3] Extend `src/assets/js/playlist-builder.js` with embedded mode state and instance-list lifecycle per `data-model.md` `EmbeddedInvidiousView.open`, `EmbeddedInvidiousView.instancesStatus`, `EmbeddedInvidiousView.instancesError`, `EmbeddedInvidiousView.instances`, `EmbeddedInvidiousView.selectedHost`: open/close without losing playlist state, lazy official-list fetch/retry, default host, selector population/status labels, host switch cancelling requests and clearing results/current video/player while preserving playlist (depends on T022, T023)
-- [ ] T026 [US3] Add embedded search/trending request and result-rendering logic to `src/assets/js/playlist-builder.js` per `data-model.md` `EmbeddedInvidiousView.searchQuery`, `EmbeddedInvidiousView.browseMode`, `EmbeddedInvidiousView.resultsStatus`, `EmbeddedInvidiousView.resultsError`, `EmbeddedInvidiousView.results`: loading/empty/error/retry states, stale-response protection, safe text rendering via DOM APIs, and result selection wiring
-- [ ] T027 [US3] Add player and add-current-video behavior to `src/assets/js/playlist-builder.js` per `data-model.md` `EmbeddedInvidiousView.currentVideo`, `EmbeddedInvidiousView.playerStatus`, `CurrentVideo.videoId`, `CurrentVideo.title`, `CurrentVideo.author`, `CurrentVideo.thumbnail`: set iframe `src` to validated `{host}/embed/{videoId}`, update current-video/fallback labels, show player fallback guidance, append `https://www.youtube.com/watch?v=<id>` to entries, refuse no-video/duplicates with messages, recompute playlist link immediately, and preserve state on close/reopen
+- [X] T022 [P] [US3] Implement Invidious helper module in `src/assets/js/lib/invidious.js` per `contracts/external-services.md` and `data-model.md` fields `InvidiousInstance.host`, `InvidiousInstance.uri`, `InvidiousInstance.apiSupported`, `InvidiousInstance.corsSupported`, `InvidiousInstance.down`, `SearchResult.videoId`, `SearchResult.title`, `SearchResult.author`, `SearchResult.thumbnail`, `CurrentVideo.videoId`, `CurrentVideo.title`, `CurrentVideo.author`, `CurrentVideo.thumbnail` (fetch with timeout/abort, HTTPS host validation, safe URL builders, result normalization)
+- [X] T023 [P] [US3] Add embedded Invidious mode markup to `src/tools/playlist-builder.njk` per `contracts/ui-contract.md`: toggle, host selector, instance loading/error/retry status, search input/submit, browse-trending button, results list/status/retry, player iframe/placeholder, current-video label, add-current-video button, YouTube fallback link, and live status regions
+- [X] T024 [P] [US3] Extend `src/assets/css/playlist-builder.css` with responsive accessible styles for embedded mode panel, host selector, search/browse controls, results list, player fallback, and status messages
+- [X] T025 [US3] Extend `src/assets/js/playlist-builder.js` with embedded mode state and instance-list lifecycle per `data-model.md` `EmbeddedInvidiousView.open`, `EmbeddedInvidiousView.instancesStatus`, `EmbeddedInvidiousView.instancesError`, `EmbeddedInvidiousView.instances`, `EmbeddedInvidiousView.selectedHost`: open/close without losing playlist state, lazy official-list fetch/retry, default host, selector population/status labels, host switch cancelling requests and clearing results/current video/player while preserving playlist (depends on T022, T023)
+- [X] T026 [US3] Add embedded search/trending request and result-rendering logic to `src/assets/js/playlist-builder.js` per `data-model.md` `EmbeddedInvidiousView.searchQuery`, `EmbeddedInvidiousView.browseMode`, `EmbeddedInvidiousView.resultsStatus`, `EmbeddedInvidiousView.resultsError`, `EmbeddedInvidiousView.results`: loading/empty/error/retry states, stale-response protection, safe text rendering via DOM APIs, and result selection wiring
+- [X] T027 [US3] Add player and add-current-video behavior to `src/assets/js/playlist-builder.js` per `data-model.md` `EmbeddedInvidiousView.currentVideo`, `EmbeddedInvidiousView.playerStatus`, `CurrentVideo.videoId`, `CurrentVideo.title`, `CurrentVideo.author`, `CurrentVideo.thumbnail`: set iframe `src` to validated `{host}/embed/{videoId}`, update current-video/fallback labels, show player fallback guidance, append `https://www.youtube.com/watch?v=<id>` to entries, refuse no-video/duplicates with messages, recompute playlist link immediately, and preserve state on close/reopen
 
 **Checkpoint**: All three user stories are independently functional; embedded mode never breaks the manual form.
 
@@ -127,11 +127,11 @@ description: "Task list for Webtools Catalog and YouTube Playlist Builder"
 
 **Purpose**: Deployment automation, documentation, accessibility/security hardening, and end-to-end validation across all stories
 
-- [ ] T028 [P] Add GitHub Actions verification and GitHub Pages deployment workflow in `.github/workflows/pages.yml` (Node setup, `npm ci`, Playwright install, `npm test`, build with `BASE_PATH=/webtools/`, artifact upload and deploy on `main` with Pages permissions, PR verify-only)
-- [ ] T029 [P] Add `README.md` documenting local setup/run/test/build, `BASE_PATH`/GitHub Pages deployment, how to add a new tool page and catalog entry, and the Invidious/YouTube external dependency fallback behavior
-- [ ] T030 [P] Perform accessibility and responsive polish across `src/_includes/layouts/base.njk`, `src/assets/css/theme.css`, `src/assets/css/playlist-builder.css`, `src/tools/playlist-builder.njk`, `src/assets/js/playlist-builder.js`, and corresponding E2E tests: verify labels/descriptions, ARIA live regions, focus management, keyboard reachability, WCAG 2.1 AA contrast, reduced-motion handling, and no horizontal scroll at 360 px and 1920 px
-- [ ] T031 Perform security and privacy audit across `src/assets/js/lib/youtube.js`, `src/assets/js/lib/invidious.js`, `src/assets/js/playlist-builder.js`, and `tests/unit/invidious.test.mjs`: confirm all remote/user text uses safe DOM text APIs, hosts come only from the HTTPS official list, video IDs are validated before iframe URLs, external links use `rel="noopener noreferrer"`, no storage/analytics/secret usage exists, and no cross-origin iframe URL reading is attempted
-- [ ] T032 Run full quickstart validation from `specs/001-webtools-youtube-playlist/quickstart.md`: execute `npm test`, `BASE_PATH=/webtools/ npm run build`, inspect `_site/index.html` and `_site/tools/playlist-builder/index.html` for links/assets, verify build/test workflow output expectations, and fix any regressions found
+- [X] T028 [P] Add GitHub Actions verification and GitHub Pages deployment workflow in `.github/workflows/pages.yml` (Node setup, `npm ci`, Playwright install, `npm test`, build with `BASE_PATH=/webtools/`, artifact upload and deploy on `main` with Pages permissions, PR verify-only)
+- [X] T029 [P] Add `README.md` documenting local setup/run/test/build, `BASE_PATH`/GitHub Pages deployment, how to add a new tool page and catalog entry, and the Invidious/YouTube external dependency fallback behavior
+- [X] T030 [P] Perform accessibility and responsive polish across `src/_includes/layouts/base.njk`, `src/assets/css/theme.css`, `src/assets/css/playlist-builder.css`, `src/tools/playlist-builder.njk`, `src/assets/js/playlist-builder.js`, and corresponding E2E tests: verify labels/descriptions, ARIA live regions, focus management, keyboard reachability, WCAG 2.1 AA contrast, reduced-motion handling, and no horizontal scroll at 360 px and 1920 px
+- [X] T031 Perform security and privacy audit across `src/assets/js/lib/youtube.js`, `src/assets/js/lib/invidious.js`, `src/assets/js/playlist-builder.js`, and `tests/unit/invidious.test.mjs`: confirm all remote/user text uses safe DOM text APIs, hosts come only from the HTTPS official list, video IDs are validated before iframe URLs, external links use `rel="noopener noreferrer"`, no storage/analytics/secret usage exists, and no cross-origin iframe URL reading is attempted
+- [X] T032 Run full quickstart validation from `specs/001-webtools-youtube-playlist/quickstart.md`: execute `npm test`, `BASE_PATH=/webtools/ npm run build`, inspect `_site/index.html` and `_site/tools/playlist-builder/index.html` for links/assets, verify build/test workflow output expectations, and fix any regressions found
 
 ---
 

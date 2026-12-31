@@ -1,0 +1,14 @@
+{
+  "name": "Webtools",
+  "description": "A growing collection of small browser tools published as static pages.",
+  "theme": {
+    "background": "#f5f7fa",
+    "surface": "#ffffff",
+    "text": "#16202a",
+    "muted": "#4a5663",
+    "accent": "#1a4f8b",
+    "accentText": "#ffffff",
+    "border": "#cfd7e0",
+    "fontFamily": "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+  }
+}

@@ -1,0 +1,407 @@
+import { test, expect } from "@playwright/test";
+
+const INSTANCES_URL = "https://api.invidious.io/instances.json?sort_by=type,users";
+const ALPHA_URI = "https://alpha.invidious.test";
+const BETA_URI = "https://beta.invidious.test";
+
+const VIDEO_A = "dQw4w9WgXcQ";
+const VIDEO_B = "9bZkp7q19f0";
+const VIDEO_C = "M7lc1UVf-VE";
+
+const instancesPayload = [
+  [
+    "alpha.invidious.test",
+    {
+      uri: ALPHA_URI,
+      type: "https",
+      api: true,
+      cors: true,
+      monitor: { down: false },
+    },
+  ],
+  [
+    "beta.invidious.test",
+    {
+      uri: BETA_URI,
+      type: "https",
+      api: true,
+      cors: true,
+      monitor: { down: false },
+    },
+  ],
+  [
+    "down.invidious.test",
+    {
+      uri: "https://down.invidious.test",
+      type: "https",
+      api: false,
+      cors: false,
+      monitor: { down: true },
+    },
+  ],
+  [
+    "insecure.invidious.test",
+    {
+      uri: "http://insecure.invidious.test",
+      type: "http",
+      api: true,
+      cors: true,
+      monitor: { down: false },
+    },
+  ],
+];
+
+const jsonResponse = (body, status = 200) => ({
+  status,
+  contentType: "application/json",
+  body: JSON.stringify(body),
+});
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function mockInstances(page, { failFirst = false, delayMs = 0 } = {}) {
+  let calls = 0;
+  await page.route(INSTANCES_URL, async (route) => {
+    calls += 1;
+    if (delayMs) await wait(delayMs);
+    if (failFirst && calls === 1) {
+      await route.fulfill(jsonResponse({ error: "unavailable" }, 500));
+      return;
+    }
+    await route.fulfill(jsonResponse(instancesPayload));
+  });
+  return { getCalls: () => calls };
+}
+
+async function mockAlpha(page, { searchDelayMs = 0, boomFirst = false } = {}) {
+  let searchCalls = 0;
+  let boomCalls = 0;
+  await page.route(`${ALPHA_URI}/**`, async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === "/api/v1/search") {
+      searchCalls += 1;
+      if (searchDelayMs) await wait(searchDelayMs);
+      const query = url.searchParams.get("q") ?? "";
+      if (query === "empty") {
+        await route.fulfill(jsonResponse([]));
+        return;
+      }
+      if (query === "boom") {
+        boomCalls += 1;
+        if (boomFirst && boomCalls === 1) {
+          await route.fulfill(jsonResponse({ error: "boom" }, 500));
+          return;
+        }
+        await route.fulfill(
+          jsonResponse([
+            {
+              type: "video",
+              videoId: VIDEO_A,
+              title: "Recovered Video",
+              author: "Recovered Author",
+            },
+          ]),
+        );
+        return;
+      }
+      await route.fulfill(
+        jsonResponse([
+          {
+            type: "video",
+            videoId: VIDEO_A,
+            title: "Alpha Lofi One",
+            author: "Alpha Author",
+            videoThumbnails: [{ url: `${ALPHA_URI}/thumb.jpg`, width: 320, height: 180 }],
+          },
+          { type: "channel", author: "Ignored Channel" },
+          { type: "video", videoId: "bad", title: "Ignored Bad" },
+        ]),
+      );
+      return;
+    }
+    if (url.pathname === "/api/v1/trending") {
+      await route.fulfill(
+        jsonResponse([
+          {
+            type: "video",
+            videoId: VIDEO_C,
+            title: "Alpha Trending Video",
+            author: "Trending Author",
+          },
+        ]),
+      );
+      return;
+    }
+    if (url.pathname.startsWith("/embed/")) {
+      await route.fulfill({
+        status: 200,
+        contentType: "text/html",
+        body: "<!doctype html><html><body>mock alpha player</body></html>",
+      });
+      return;
+    }
+    if (url.pathname === "/thumb.jpg") {
+      await route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>',
+      });
+      return;
+    }
+    await route.fulfill({ status: 404, body: "not found" });
+  });
+  return { getSearchCalls: () => searchCalls, getBoomCalls: () => boomCalls };
+}
+
+async function mockBeta(page) {
+  await page.route(`${BETA_URI}/**`, async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === "/api/v1/search") {
+      await route.fulfill(
+        jsonResponse([
+          {
+            type: "video",
+            videoId: VIDEO_A,
+            title: "Beta Result Video",
+            author: "Beta Author",
+          },
+        ]),
+      );
+      return;
+    }
+    if (url.pathname.startsWith("/embed/")) {
+      await route.fulfill({
+        status: 200,
+        contentType: "text/html",
+        body: "<!doctype html><html><body>mock beta player</body></html>",
+      });
+      return;
+    }
+    await route.fulfill({ status: 404, body: "not found" });
+  });
+}
+
+test("embedded mode loads official instances, searches, plays, adds videos, switches host, and preserves state", async ({
+  page,
+}) => {
+  const instances = await mockInstances(page, { delayMs: 100 });
+  await mockAlpha(page, { searchDelayMs: 100 });
+  await mockBeta(page);
+
+  await page.goto("/tools/playlist-builder/");
+
+  const title = page.getByLabel("Playlist title");
+  const entries = page.getByLabel("YouTube links or video IDs");
+  const playlistUrl = page.getByLabel("Generated playlist link");
+
+  await title.fill("My Mix");
+  await entries.fill(`https://www.youtube.com/watch?v=${VIDEO_B}`);
+  const initialUrl = `https://www.youtube.com/watch_videos?video_ids=${VIDEO_B}&title=My%20Mix`;
+  await expect(playlistUrl).toHaveValue(initialUrl);
+
+  const toggle = page.getByRole("button", { name: "Browse YouTube (Invidious)" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#embedded-panel")).toBeVisible();
+  await expect(page.locator("#instances-status")).toHaveText("Loading Invidious instances…");
+
+  const host = page.getByLabel("Invidious instance");
+  await expect(host).toBeEnabled();
+  await expect(host.locator("option")).toHaveCount(3);
+  await expect(host).toHaveValue(ALPHA_URI);
+  const optionTexts = (await host.locator("option").allTextContents()).join("\n");
+  expect(optionTexts).not.toContain("insecure.invidious.test");
+  const downOption = await host
+    .locator("option")
+    .evaluateAll((options) => options.find((option) => option.textContent.includes("down.invidious.test"))?.textContent ?? "");
+  expect(downOption).toMatch(/unavailable/i);
+
+  const searchInput = page.getByLabel("Search videos");
+  const searchButton = page.getByRole("button", { name: "Search", exact: true });
+  const results = page.getByRole("list", { name: "Video results" });
+  const resultsStatus = page.locator("#results-status");
+  const iframe = page.getByTitle("Embedded Invidious player");
+  const currentLabel = page.locator("#current-video-label");
+  const addButton = page.getByRole("button", { name: "Add current video to playlist" });
+  const embeddedStatus = page.locator("#embedded-status");
+
+  await searchInput.fill("lofi");
+  await searchButton.click();
+  await expect(resultsStatus).toHaveText("Searching…");
+
+  const alphaResult = results.getByRole("button", { name: /Alpha Lofi One/ });
+  await expect(alphaResult).toBeVisible();
+  await expect(results.getByRole("button")).toHaveCount(1);
+  await expect(results).not.toContainText("Ignored Channel");
+  await expect(results).not.toContainText("Ignored Bad");
+
+  await alphaResult.click();
+  await expect(iframe).toBeVisible();
+  await expect(iframe).toHaveAttribute("src", `${ALPHA_URI}/embed/${VIDEO_A}`);
+  await expect(currentLabel).toContainText("Alpha Lofi One");
+  await expect(page.getByText(/Some public Invidious instances block embedding or playback/)).toBeVisible();
+
+  const openCurrent = page.getByRole("link", { name: "Open current video on YouTube" });
+  await expect(openCurrent).toBeVisible();
+  await expect(openCurrent).toHaveAttribute("href", `https://www.youtube.com/watch?v=${VIDEO_A}`);
+  await expect(openCurrent).toHaveAttribute("target", "_blank");
+  expect(await openCurrent.getAttribute("rel")).toContain("noopener");
+  expect(await openCurrent.getAttribute("rel")).toContain("noreferrer");
+
+  await addButton.click();
+  await expect(embeddedStatus).toHaveText("Video added to playlist.");
+  await expect(entries).toHaveValue(
+    `https://www.youtube.com/watch?v=${VIDEO_B}\nhttps://www.youtube.com/watch?v=${VIDEO_A}`,
+  );
+  const afterFirstAdd = `https://www.youtube.com/watch_videos?video_ids=${VIDEO_B},${VIDEO_A}&title=My%20Mix`;
+  await expect(playlistUrl).toHaveValue(afterFirstAdd);
+
+  await addButton.click();
+  await expect(embeddedStatus).toHaveText("That video is already in the playlist.");
+  const entriesAfterDuplicate = await entries.inputValue();
+  expect(entriesAfterDuplicate.match(new RegExp(VIDEO_A, "g"))).toHaveLength(1);
+  await expect(playlistUrl).toHaveValue(afterFirstAdd);
+
+  await page.getByRole("button", { name: "Browse trending" }).click();
+  const trendingResult = results.getByRole("button", { name: /Alpha Trending Video/ });
+  await expect(trendingResult).toBeVisible();
+  await trendingResult.click();
+  await expect(iframe).toHaveAttribute("src", `${ALPHA_URI}/embed/${VIDEO_C}`);
+  await expect(currentLabel).toContainText("Alpha Trending Video");
+  await addButton.click();
+  await expect(embeddedStatus).toHaveText("Video added to playlist.");
+  const finalUrl = `https://www.youtube.com/watch_videos?video_ids=${VIDEO_B},${VIDEO_A},${VIDEO_C}&title=My%20Mix`;
+  await expect(playlistUrl).toHaveValue(finalUrl);
+
+  await host.selectOption(BETA_URI);
+  await expect(embeddedStatus).toHaveText("Switched Invidious instance. Search or browse to pick a video.");
+  await expect(title).toHaveValue("My Mix");
+  await expect(entries).toHaveValue(new RegExp(VIDEO_B));
+  await expect(playlistUrl).toHaveValue(finalUrl);
+  await expect(results.getByRole("button")).toHaveCount(0);
+  await expect(currentLabel).toHaveText("No video selected");
+  await expect(iframe).toBeHidden();
+  expect(await iframe.getAttribute("src")).toBeNull();
+  await expect(openCurrent).toBeHidden();
+  await expect(searchInput).toHaveValue("lofi");
+  await expect(resultsStatus).toHaveText("Search for videos or browse trending using the selected Invidious instance.");
+
+  await searchButton.click();
+  const betaResult = results.getByRole("button", { name: /Beta Result Video/ });
+  await expect(betaResult).toBeVisible();
+  await betaResult.click();
+  await expect(iframe).toHaveAttribute("src", `${BETA_URI}/embed/${VIDEO_A}`);
+  await expect(currentLabel).toContainText("Beta Result Video");
+  await expect(openCurrent).toHaveAttribute("href", `https://www.youtube.com/watch?v=${VIDEO_A}`);
+
+  await toggle.click();
+  await expect(page.locator("#embedded-panel")).toBeHidden();
+  await toggle.click();
+  await expect(page.locator("#embedded-panel")).toBeVisible();
+  await expect(host).toHaveValue(BETA_URI);
+  await expect(searchInput).toHaveValue("lofi");
+  await expect(results.getByRole("button", { name: /Beta Result Video/ })).toBeVisible();
+  await expect(currentLabel).toContainText("Beta Result Video");
+  await expect(iframe).toBeVisible();
+  await expect(iframe).toHaveAttribute("src", `${BETA_URI}/embed/${VIDEO_A}`);
+  await expect(playlistUrl).toHaveValue(finalUrl);
+  expect(instances.getCalls()).toBe(1);
+
+  for (const width of [360, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  }
+});
+
+test("embedded mode handles empty query, empty results, errors with retry, and no current video", async ({ page }) => {
+  await mockInstances(page);
+  const alpha = await mockAlpha(page, { boomFirst: true });
+  await mockBeta(page);
+
+  await page.goto("/tools/playlist-builder/");
+
+  const entries = page.getByLabel("YouTube links or video IDs");
+  const toggle = page.getByRole("button", { name: "Browse YouTube (Invidious)" });
+  await toggle.click();
+
+  const host = page.getByLabel("Invidious instance");
+  await expect(host).toBeEnabled();
+
+  const addButton = page.getByRole("button", { name: "Add current video to playlist" });
+  await addButton.click();
+  await expect(page.locator("#embedded-status")).toHaveText("Select a video first.");
+  await expect(entries).toHaveValue("");
+  await expect(page.getByLabel("Generated playlist link")).toBeHidden();
+
+  const searchInput = page.getByLabel("Search videos");
+  const searchButton = page.getByRole("button", { name: "Search", exact: true });
+  const resultsStatus = page.locator("#results-status");
+  const results = page.getByRole("list", { name: "Video results" });
+  const iframe = page.getByTitle("Embedded Invidious player");
+
+  await searchButton.click();
+  await expect(resultsStatus).toHaveText("Enter a search term.");
+  expect(alpha.getSearchCalls()).toBe(0);
+
+  await searchInput.fill("empty");
+  await searchButton.click();
+  await expect(resultsStatus).toHaveText("No videos found.");
+  await expect(results.getByRole("button")).toHaveCount(0);
+
+  await searchInput.fill("boom");
+  await searchButton.click();
+  await expect(resultsStatus).toHaveText("Could not load videos from this Invidious instance.");
+  const retryButton = page.getByRole("button", { name: "Retry search" });
+  await expect(retryButton).toBeVisible();
+  await expect(iframe).toBeHidden();
+
+  await retryButton.click();
+  await expect(results.getByRole("button", { name: /Recovered Video/ })).toBeVisible();
+  await expect(retryButton).toBeHidden();
+  expect(alpha.getBoomCalls()).toBe(2);
+});
+
+test("instance list failure shows retry and keeps the manual playlist form usable", async ({ page }) => {
+  const instances = await mockInstances(page, { failFirst: true, delayMs: 50 });
+
+  await page.goto("/tools/playlist-builder/");
+
+  const title = page.getByLabel("Playlist title");
+  const entries = page.getByLabel("YouTube links or video IDs");
+  const playlistUrl = page.getByLabel("Generated playlist link");
+
+  await title.fill("Still Works");
+  await entries.fill(VIDEO_A);
+  await expect(playlistUrl).toHaveValue(
+    `https://www.youtube.com/watch_videos?video_ids=${VIDEO_A}&title=Still%20Works`,
+  );
+
+  await page.getByRole("button", { name: "Browse YouTube (Invidious)" }).click();
+
+  const instancesError = page.locator("#instances-error");
+  await expect(instancesError).toBeVisible();
+  await expect(instancesError).toContainText("Could not load the public Invidious instances list.");
+  const retryButton = page.getByRole("button", { name: "Retry loading instances" });
+  await expect(retryButton).toBeVisible();
+
+  const host = page.getByLabel("Invidious instance");
+  await expect(host).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Search", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Browse trending" })).toBeDisabled();
+
+  await entries.fill(`${VIDEO_A}\n${VIDEO_B}`);
+  await expect(playlistUrl).toHaveValue(
+    `https://www.youtube.com/watch_videos?video_ids=${VIDEO_A},${VIDEO_B}&title=Still%20Works`,
+  );
+
+  await retryButton.click();
+  await expect(host).toBeEnabled();
+  await expect(host).toHaveValue(ALPHA_URI);
+  await expect(instancesError).toBeHidden();
+  await expect(page.getByRole("button", { name: "Search", exact: true })).toBeEnabled();
+  expect(instances.getCalls()).toBe(2);
+});

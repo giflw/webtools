@@ -1,0 +1,9 @@
+[
+  {
+    "id": "playlist-builder",
+    "name": "YouTube Playlist Builder",
+    "description": "Turn a list of YouTube links or video IDs into one shareable playlist link, and discover more videos without leaving the page.",
+    "url": "/tools/playlist-builder/",
+    "status": "available"
+  }
+]

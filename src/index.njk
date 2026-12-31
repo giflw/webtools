@@ -1,0 +1,27 @@
+---
+layout: layouts/base.njk
+title: Tools
+---
+
+<div class="page-heading">
+  <h1>Tools</h1>
+  <p class="lead">{{ site.description }}</p>
+</div>
+
+{% if tools and tools.length %}
+<ul class="catalog-grid">
+  {% for tool in tools %}
+  <li>
+    <article class="catalog-card" aria-labelledby="tool-{{ tool.id }}">
+      <h2 id="tool-{{ tool.id }}"><a href="{{ tool.url | url }}">{{ tool.name }}</a></h2>
+      <p>{{ tool.description }}</p>
+      {% if tool.status %}
+      <p><span class="tool-status">{{ tool.status }}</span></p>
+      {% endif %}
+    </article>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty-state">No tools are available yet.</p>
+{% endif %}
