@@ -105,3 +105,21 @@ test("home and tool pages do not scroll horizontally from 360px through 1920px",
     expect(overflow).toBeLessThanOrEqual(0);
   }
 });
+
+test("theme follows the system dark mode", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+
+  const theme = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    return {
+      background: getComputedStyle(document.body).backgroundColor,
+      accent: root.getPropertyValue("--color-accent").trim(),
+      text: root.getPropertyValue("--color-text").trim(),
+    };
+  });
+
+  expect(theme.background).toBe("rgb(13, 17, 23)");
+  expect(theme.accent).toBe("#6ea8fe");
+  expect(theme.text).toBe("#e6edf3");
+});

@@ -45,7 +45,7 @@ Playwright mocks `api.invidious.io` and the selected Invidious hosts, so the aut
 - `src/_data/site.json` holds the shared site name, description, and theme tokens. The base layout emits these values as CSS custom properties, so editing this file updates every page.
 - `src/_data/tools.json` is the catalog. The home page renders one card per entry with name, description, and a link to the tool's dedicated page.
 - `src/_includes/layouts/base.njk` is the shared page shell (header, navigation, footer, skip link, landmarks).
-- `src/assets/css/theme.css` is the shared responsive portfolio theme.
+- `src/assets/css/theme.css` is the shared responsive portfolio theme; it also applies dark theme tokens when the system prefers `prefers-color-scheme: dark`.
 
 ### Adding a new tool
 

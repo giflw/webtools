@@ -582,3 +582,45 @@
     flex: 1 1 auto;
   }
 }
+
+@media (prefers-color-scheme: dark) {
+  .panel {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  }
+
+  .notification {
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.5);
+  }
+
+  .playlist-preview iframe,
+  .player-frame-wrap {
+    background: #0d1117;
+  }
+
+  .field-error {
+    color: #f1b0a6;
+  }
+
+  .error-summary,
+  .error-message {
+    color: #f1b0a6;
+    background: #3a1418;
+    border: 1px solid #7f2b23;
+    border-left: 4px solid #7f2b23;
+  }
+
+  .entry-summary.warning-summary {
+    color: #f2c14e;
+    background: #33270f;
+    border-color: #8a5a1a;
+  }
+
+  .result-button.is-current,
+  .result-button[aria-pressed="true"] {
+    background: #1c2a3a;
+  }
+
+  .result-add-button:hover {
+    background: #1c2a3a;
+  }
+}

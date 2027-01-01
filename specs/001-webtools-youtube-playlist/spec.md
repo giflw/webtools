@@ -151,6 +151,7 @@ On the playlist builder page, the visitor activates a button that opens embedded
 - **SC-009**: When the official Invidious instance list cannot be loaded, or the selected instance is unavailable, blocks framing, or cannot display search results or video playback, the visitor receives an explanation within 5 seconds, can retry or choose another listed instance, can open YouTube externally, and can still use the manual playlist form.
 - **SC-010**: The host selector exposes the public HTTPS instances returned by Invidious's official public instances list, marks the active host, and allows switching hosts in one selection while preserving the playlist title, entries, and generated link.
 - **SC-011**: In embedded Invidious mode, a visitor can search or browse for a video, select it from the results, and add it to the playlist in no more than three actions after the search/browse results are visible, without leaving the tool page.
+- **SC-012**: The shared theme follows the system prefers-color-scheme preference, switching to dark tokens when the visitor's system is set to dark.
 
 ## Assumptions
 
