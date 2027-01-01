@@ -37,9 +37,6 @@
     "resultsHeading": "Results",
     "retryResults": "Retry search",
     "resultsStatus": "Search for videos or browse trending using the selected Invidious instance.",
-    "playerTitle": "Embedded Invidious player",
-    "playerPlaceholder": "Select a video from the results to play it here.",
-    "playerWarning": "Some public Invidious instances block embedding or playback. If the player does not load, choose another Invidious instance or open the video on YouTube.",
     "disclaimer": "Public Invidious instances are independent third-party services and may be unavailable or block embedded playback. Choose another instance or open the video on YouTube if playback fails."
   },
   "share": {

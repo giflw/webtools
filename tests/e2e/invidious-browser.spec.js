@@ -280,7 +280,7 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   const results = page.getByRole("list", { name: "Video results" });
   const resultsStatus = page.locator("#results-status");
   const iframe = page.getByTitle("Embedded Invidious player");
-  const playerStatus = page.locator("#player-status");
+  const playerStatus = page.locator(".result-inline-status");
   const embeddedStatus = page.locator("#embedded-status");
 
   await entries.fill(`${VIDEO_B}\nlofi`);
@@ -293,11 +293,11 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
 
   await alphaResult.click();
   await expect(iframe).toBeVisible();
-  await expect(iframe).toHaveAttribute("src", `${ALPHA_URI}/embed/${VIDEO_A}`);
+  await expect(iframe).toHaveAttribute("src", `${ALPHA_URI}/embed/${VIDEO_A}?autoplay=1`);
   await expect(playerStatus).toHaveText(
     "The player frame finished loading. If the video does not play, try another Invidious instance or open the video on YouTube.",
   );
-  await expect(page.getByText(/Some public Invidious instances block embedding or playback/)).toBeVisible();
+  await expect(page.locator(".invidious-disclaimer")).toBeVisible();
 
 
   await results.getByRole("button", { name: `Add ${VIDEO_A} to playlist` }).click();
@@ -320,7 +320,7 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   const trendingResult = results.getByRole("button", { name: /Alpha Trending Video/ });
   await expect(trendingResult).toBeVisible();
   await trendingResult.click();
-  await expect(iframe).toHaveAttribute("src", `${ALPHA_URI}/embed/${VIDEO_C}`);
+  await expect(iframe).toHaveAttribute("src", `${ALPHA_URI}/embed/${VIDEO_C}?autoplay=1`);
   await results.getByRole("button", { name: `Add ${VIDEO_C} to playlist` }).click();
   await expect(page.locator("#playlist-notification")).toHaveText(
     '"Alpha Trending Video" added to playlist.',
@@ -333,18 +333,17 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   await expect(title).toHaveValue("My Mix");
   await expect(entries).toHaveValue(new RegExp(VIDEO_B));
   await expect(playlistUrl).toHaveValue(finalUrl);
-  await expect(iframe).toBeHidden();
-  expect(await iframe.getAttribute("src")).toBeNull();
+  await expect(iframe).toHaveCount(0);
   const betaResult = results.getByRole("button", { name: /Beta Result Video/ });
   await expect(betaResult).toBeVisible();
   await betaResult.click();
-  await expect(iframe).toHaveAttribute("src", `${BETA_URI}/embed/${VIDEO_A}`);
+  await expect(iframe).toHaveAttribute("src", `${BETA_URI}/embed/${VIDEO_A}?autoplay=1`);
 
   await expect(page.locator("#embedded-panel")).toBeVisible();
   await expect(host).toHaveValue(BETA_URI);
   await expect(results.getByRole("button", { name: /Beta Result Video/ })).toBeVisible();
   await expect(iframe).toBeVisible();
-  await expect(iframe).toHaveAttribute("src", `${BETA_URI}/embed/${VIDEO_A}`);
+  await expect(iframe).toHaveAttribute("src", `${BETA_URI}/embed/${VIDEO_A}?autoplay=1`);
   await expect(playlistUrl).toHaveValue(finalUrl);
   expect(instances.getCalls()).toBe(1);
 
@@ -383,7 +382,7 @@ test("embedded mode handles empty query, empty results, errors with retry, and n
   await expect(resultsStatus).toHaveText("Could not load videos from this Invidious instance.");
   const retryButton = page.getByRole("button", { name: "Retry" });
   await expect(retryButton).toBeVisible();
-  await expect(iframe).toBeHidden();
+  await expect(iframe).toHaveCount(0);
 
   await retryButton.click();
   await expect(results.getByRole("button", { name: /Recovered Video/ })).toBeVisible();
@@ -571,14 +570,15 @@ test("embedded player timeout shows fallback guidance and the YouTube link", asy
   await result.click();
 
   const iframe = page.getByTitle("Embedded Invidious player");
-  const playerStatus = page.locator("#player-status");
-  await expect(iframe).toHaveAttribute("src", `${ALPHA_URI}/embed/${VIDEO_A}`);
+  const playerStatus = page.locator(".result-inline-status");
+  await expect(iframe).toHaveAttribute("src", `${ALPHA_URI}/embed/${VIDEO_A}?autoplay=1`);
   await expect(playerStatus).toHaveText("Loading video in the embedded player…");
 
   await page.clock.fastForward(5000);
   await expect(playerStatus).toHaveText(
     "The embedded player may not have loaded. Try another Invidious instance or open the video on YouTube.",
   );
+  await expect(page.getByRole("link", { name: "Open current video on YouTube" })).toBeVisible();
 
   alpha.releaseEmbed();
 });
@@ -598,8 +598,8 @@ test("embedded player errors show fallback guidance without breaking the manual 
   await result.click();
 
   const iframe = page.getByTitle("Embedded Invidious player");
-  const playerStatus = page.locator("#player-status");
-  await expect(iframe).toHaveAttribute("src", `${ALPHA_URI}/embed/${VIDEO_A}`);
+  const playerStatus = page.locator(".result-inline-status");
+  await expect(iframe).toHaveAttribute("src", `${ALPHA_URI}/embed/${VIDEO_A}?autoplay=1`);
   await expect(playerStatus).toHaveText(
     "The player frame finished loading. If the video does not play, try another Invidious instance or open the video on YouTube.",
   );
@@ -608,6 +608,7 @@ test("embedded player errors show fallback guidance without breaking the manual 
   await expect(playerStatus).toHaveText(
     "The embedded player may not have loaded. Try another Invidious instance or open the video on YouTube.",
   );
+  await expect(page.getByRole("link", { name: "Open current video on YouTube" })).toBeVisible();
 
   await page.getByLabel("Playlist title").fill("Still Works");
   await page.getByLabel("YouTube links or video IDs").fill(VIDEO_B);

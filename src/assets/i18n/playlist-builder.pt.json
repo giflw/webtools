@@ -37,9 +37,6 @@
     "resultsHeading": "Resultados",
     "retryResults": "Tentar pesquisa novamente",
     "resultsStatus": "Pesquise vídeos ou veja os vídeos em alta usando a instância selecionada.",
-    "playerTitle": "Reprodutor incorporado do Invidious",
-    "playerPlaceholder": "Selecione um vídeo nos resultados para reproduzi-lo aqui.",
-    "playerWarning": "Algumas instâncias públicas do Invidious bloqueiam incorporação ou reprodução. Se o reprodutor não carregar, escolha outra instância ou abra o vídeo no YouTube.",
     "disclaimer": "Instâncias públicas do Invidious são serviços de terceiros independentes e podem estar indisponíveis ou bloquear a reprodução incorporada. Escolha outra instância ou abra o vídeo no YouTube se a reprodução falhar."
   },
   "share": {

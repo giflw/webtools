@@ -683,3 +683,28 @@
   color: var(--color-muted);
   font-size: 0.875rem;
 }
+
+.result-inline-player {
+  grid-column: 1 / -1;
+  margin-top: 0.5rem;
+  width: 100%;
+}
+
+.result-inline-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: #000000;
+}
+
+.result-inline-status {
+  margin: 0.4rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.result-inline-fallback {
+  display: inline-block;
+  margin-top: 0.4rem;
+}

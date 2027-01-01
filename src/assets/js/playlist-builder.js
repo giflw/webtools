@@ -63,9 +63,6 @@ const trendingButton = document.querySelector("#trending-button");
 const resultsStatus = document.querySelector("#results-status");
 const resultsList = document.querySelector("#video-results");
 const retryResultsButton = document.querySelector("#retry-results");
-const playerPlaceholder = document.querySelector("#player-placeholder");
-const playerIframe = document.querySelector("#invidious-player");
-const playerStatus = document.querySelector("#player-status");
 
 const playlistState = {
   title: "",
@@ -467,12 +464,60 @@ function clearCurrentVideo() {
   clearPlayerTimer();
   embeddedState.currentVideo = null;
   embeddedState.playerStatus = "idle";
-  if (playerIframe.hasAttribute("src")) {
-    playerIframe.removeAttribute("src");
+}
+
+function updateInlinePlayerStatus(wrap, result, status) {
+  if (!wrap) return;
+  const message = wrap.querySelector(".result-inline-status");
+  const fallback = wrap.querySelector(".result-inline-fallback");
+  const texts = {
+    loading: "Loading video in the embedded player…",
+    ready: "The player frame finished loading. If the video does not play, try another Invidious instance or open the video on YouTube.",
+    warning: "The embedded player may not have loaded. Try another Invidious instance or open the video on YouTube.",
+  };
+  if (message) message.textContent = texts[status] || "";
+  if (fallback) {
+    fallback.hidden = status !== "warning";
+    fallback.setAttribute("href", `https://www.youtube.com/watch?v=${result.videoId}`);
   }
-  playerIframe.hidden = true;
-  playerPlaceholder.hidden = false;
-  playerStatus.textContent = "";
+}
+
+function renderInlinePlayer(result) {
+  const wrap = document.createElement("div");
+  wrap.className = "result-inline-player";
+  const host = embeddedState.selectedHost;
+  const embedUrl = host ? buildEmbedUrl(host, result.videoId) : null;
+  if (embedUrl) {
+    const iframe = document.createElement("iframe");
+    iframe.className = "result-inline-frame";
+    iframe.title = "Embedded Invidious player";
+    iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen");
+    iframe.setAttribute("allowfullscreen", "");
+    iframe.setAttribute("src", `${embedUrl}?autoplay=1`);
+    iframe.addEventListener("load", () => {
+      clearPlayerTimer();
+      if (embeddedState.playerStatus === "loading") {
+        embeddedState.playerStatus = "ready";
+        updateInlinePlayerStatus(wrap, result, "ready");
+      }
+    });
+    iframe.addEventListener("error", () => {
+      clearPlayerTimer();
+      embeddedState.playerStatus = "warning";
+      updateInlinePlayerStatus(wrap, result, "warning");
+    });
+    wrap.append(iframe);
+  }
+  const status = document.createElement("p");
+  status.className = "result-inline-status";
+  const fallback = document.createElement("a");
+  fallback.className = "result-inline-fallback button secondary";
+  fallback.target = "_blank";
+  fallback.rel = "noopener noreferrer";
+  fallback.textContent = "Open current video on YouTube";
+  wrap.append(status, fallback);
+  updateInlinePlayerStatus(wrap, result, embeddedState.playerStatus);
+  return wrap;
 }
 
 function stopInlinePlayback() {
@@ -542,28 +587,6 @@ function renderEntryList() {
     playButton.addEventListener("click", () => playEntryVideo(entry.videoId));
     li.append(playButton);
     entryList.append(li);
-  }
-}
-
-function renderPlayer() {
-  const video = embeddedState.currentVideo;
-  const host = embeddedState.selectedHost;
-  const embedUrl =
-    video && host ? buildEmbedUrl(host, video.videoId) : null;
-
-  if (!embedUrl) {
-    if (playerIframe.hasAttribute("src")) {
-      playerIframe.removeAttribute("src");
-    }
-    playerIframe.hidden = true;
-    playerPlaceholder.hidden = false;
-    return;
-  }
-
-  playerPlaceholder.hidden = true;
-  playerIframe.hidden = false;
-  if (playerIframe.getAttribute("src") !== embedUrl) {
-    playerIframe.setAttribute("src", embedUrl);
   }
 }
 
@@ -744,6 +767,7 @@ function renderResults() {
       addVideoToPlaylist(result);
     });
     li.append(addButton);
+    if (isCurrent) li.append(renderInlinePlayer(result));
 
     resultsList.append(li);
   }
@@ -795,10 +819,6 @@ function selectVideo(result) {
   const embedUrl = buildEmbedUrl(host, result.videoId);
   if (!embedUrl) return;
 
-  const isSame =
-    embeddedState.currentVideo?.videoId === result.videoId &&
-    playerIframe.getAttribute("src") === embedUrl;
-
   embeddedState.currentVideo = {
     videoId: result.videoId,
     title: result.title,
@@ -806,16 +826,10 @@ function selectVideo(result) {
     thumbnail: result.thumbnail ?? null,
   };
 
-  if (isSame) {
-      updateResultSelection();
-    return;
-  }
-
   clearPlayerTimer();
   embeddedState.playerStatus = "loading";
-  renderPlayer();
   updateResultSelection();
-  playerStatus.textContent = "Loading video in the embedded player…";
+  renderResults();
 
   playerTimer = setTimeout(() => {
     playerTimer = null;
@@ -824,8 +838,7 @@ function selectVideo(result) {
       embeddedState.playerStatus === "loading"
     ) {
       embeddedState.playerStatus = "warning";
-      playerStatus.textContent =
-        "The embedded player may not have loaded. Try another Invidious instance or open the video on YouTube.";
+      updateInlinePlayerStatus(resultsList.querySelector(".result-inline-player"), result, "warning");
     }
   }, PLAYER_LOAD_TIMEOUT_MS);
 }
@@ -1076,29 +1089,7 @@ function showNotification(message) {
   }, 3000);
 }
 
-playerIframe.addEventListener("load", () => {
-  if (
-    !embeddedState.currentVideo ||
-    embeddedState.playerStatus !== "loading"
-  ) {
-    return;
-  }
-  clearPlayerTimer();
-  embeddedState.playerStatus = "ready";
-  playerStatus.textContent =
-    "The player frame finished loading. If the video does not play, try another Invidious instance or open the video on YouTube.";
-});
-
-playerIframe.addEventListener("error", () => {
-  if (!embeddedState.currentVideo) return;
-  clearPlayerTimer();
-  embeddedState.playerStatus = "warning";
-  playerStatus.textContent =
-    "The embedded player may not have loaded. Try another Invidious instance or open the video on YouTube.";
-});
-
 renderPlaylist();
 renderInstances();
 renderResults();
-renderPlayer();
 loadInstances();
