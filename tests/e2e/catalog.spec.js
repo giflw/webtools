@@ -16,6 +16,8 @@ test("home page lists every catalog tool with name, description, and dedicated p
   await expect(page.getByRole("contentinfo")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "Tools" })).toBeVisible();
   await expect(page.locator(".site-header")).toContainText("Webtools");
+  await expect(page.locator(".catalog-card")).toHaveCount(tools.length);
+  await expect(page.getByRole("link", { name: "Source View" })).toHaveCount(0);
 
   for (const tool of tools) {
     const card = page.locator(".catalog-card").filter({ hasText: tool.name });
@@ -178,4 +180,12 @@ test("home page monochrome palette follows the system dark mode in grayscale", a
   expect(theme.accent).toBe("#ffffff");
   expect(theme.text).toBe("#ffffff");
   expect(theme.surface).toBe("#1a1a1a");
+});
+
+test("removed Source View tool is neither listed nor published", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Source View" })).toHaveCount(0);
+
+  const response = await page.goto("/tools/source-view/");
+  expect(response?.ok()).not.toBeTruthy();
 });

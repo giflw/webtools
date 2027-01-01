@@ -2,7 +2,7 @@
 
 A static portfolio of small browser tools, built with [Eleventy](https://www.11ty.dev/) and published on GitHub Pages. All tool logic runs in the visitor's browser; there is no backend, database, account system, analytics, or stored user data.
 
-The initial catalog contains two tools: **YouTube Playlist Builder**, which turns a title and a list of YouTube links or video IDs into one shareable playlist link and can discover videos through public Invidious instances, and **Source View**, which displays a target URL's raw HTML and lists its external CSS and JavaScript resources without executing scripts.
+The initial catalog contains one tool: **YouTube Playlist Builder**, which turns a title and a list of YouTube links or video IDs into one shareable playlist link and can discover videos through public Invidious instances.
 
 ## Requirements
 
@@ -21,7 +21,6 @@ npm run serve
 
 - Catalog: `http://localhost:9000/`
 - Playlist Builder: `http://localhost:9000/tools/playlist-builder/`
-- Source View: `http://localhost:9000/tools/source-view/`
 
 Build the static output into `_site/`:
 
@@ -34,7 +33,7 @@ The output is plain HTML, CSS, and ES-module JavaScript. No server runtime is ne
 ## Tests
 
 ```bash
-npm run test:unit   # Node test runner: parsing, playlist URL, Invidious helpers, source-view helpers
+npm run test:unit   # Node test runner: parsing, playlist URL, Invidious helpers
 npm run test:e2e    # Playwright Chromium with mocked Invidious endpoints
 npm test            # unit + E2E + build
 ```
@@ -49,12 +48,6 @@ Playwright mocks `api.invidious.io` and the selected Invidious hosts, so the aut
 - `src/assets/css/theme.css` is the shared responsive portfolio theme; it also applies dark theme tokens when the system prefers `prefers-color-scheme: dark`.
 - `src/assets/css/home.css` applies a black-and-white inspired monochrome palette to the catalog home page only, in both light and dark modes. Tool pages keep the shared theme.
 
-## Source View tool
-
-- `src/tools/source-view.njk` and `src/assets/js/lib/source-view.js` implement the source view tool, registered in `src/_data/tools.json`.
-- Enter an `http(s)` target URL and request the source: the page displays the raw response HTML and lists external stylesheet (`<link rel="stylesheet">`) and script (`<script src>`) resources.
-- The HTML is rendered as text (never `innerHTML`), no target script is executed, and the target page is not rendered. Inline style/script blocks remain part of the raw HTML display only and are not listed as resources.
-- Empty/whitespace-only URLs, unsupported URL schemes, unreachable targets, and non-HTML responses show a clear error and no source.
 
 ### Adding a new tool
 
