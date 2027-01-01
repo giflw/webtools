@@ -151,9 +151,9 @@ State is session-only and in memory; reloading the page resets the selected host
 
 The site supports English (`en`), Portuguese (`pt`), and Spanish (`es`). The active language is
 auto-selected from the visitor's browser locale (regional variants such as `pt-BR` and `es-MX`
-map to their base language; unsupported locales fall back to English). A language selector in
-the shared header offers **English**, **Português**, and **Español**; choosing one switches
-visible text immediately and carries `?lang=<code>` on internal links for the rest of the visit.
+map to their base language; unsupported locales fall back to English). A theme-matched language
+combo box in the shared header offers **English**, **Português**, and **Español**; choosing one
+switches visible text immediately and carries `?lang=<code>` on internal links for the visit.
 
 - `src/assets/i18n/site.<lang>.json` holds shared strings: site shell, home page, catalog tool
   names/descriptions, status labels, and language selector labels.

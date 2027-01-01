@@ -37,11 +37,11 @@
             <li><a href="{{ '/' | url }}" data-i18n="shell.catalog">Catalog</a></li>
           </ul>
         </nav>
-        <div class="language-selector" role="group" aria-label="Select language">
-          <button type="button" class="language-option" data-lang="en" aria-pressed="true">English</button>
-          <button type="button" class="language-option" data-lang="pt" aria-pressed="false">Português</button>
-          <button type="button" class="language-option" data-lang="es" aria-pressed="false">Español</button>
-        </div>
+        <select id="language-select" class="language-select" aria-label="Select language">
+          <option value="en">English</option>
+          <option value="pt">Português</option>
+          <option value="es">Español</option>
+        </select>
       </div>
     </header>
     <main id="main-content" class="container page-main" tabindex="-1">

@@ -106,13 +106,8 @@ export function applyTranslations(doc, bundles, scope, code) {
 }
 
 function updateSelectorState(doc, code) {
-  const buttons = doc.querySelectorAll(".language-selector [data-lang]");
-  for (const button of buttons) {
-    const active = button.getAttribute("data-lang") === code;
-    button.setAttribute("aria-pressed", String(active));
-    if (active) button.setAttribute("aria-current", "true");
-    else button.removeAttribute("aria-current");
-  }
+  const select = doc.querySelector("#language-select");
+  if (select) select.value = code;
 }
 
 export function rewriteInternalLinks(doc, code) {
@@ -149,9 +144,10 @@ export async function initI18n({
 
   applyAll();
 
-  for (const button of doc.querySelectorAll(".language-selector [data-lang]")) {
-    button.addEventListener("click", async () => {
-      const code = button.getAttribute("data-lang");
+  const select = doc.querySelector("#language-select");
+  if (select) {
+    select.addEventListener("change", async () => {
+      const code = select.value;
       if (!SUPPORTED_LANGUAGES.includes(code)) return;
       const url = new URL(doc.location.href);
       url.searchParams.set("lang", code);

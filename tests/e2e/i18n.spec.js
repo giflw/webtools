@@ -14,11 +14,14 @@ test("default locale renders English with native-spelling header language option
 
   await expect(page.getByRole("heading", { level: 1, name: "Tools" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  const selector = page.getByRole("group", { name: "Select language" });
-  await expect(selector.getByRole("button", { name: "English" })).toBeVisible();
-  await expect(selector.getByRole("button", { name: "Português" })).toBeVisible();
-  await expect(selector.getByRole("button", { name: "Español" })).toBeVisible();
-  await expect(selector.getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
+  const selector = page.getByRole("combobox", { name: "Select language" });
+  await expect(selector).toBeVisible();
+  await expect(selector).toHaveValue("en");
+  expect(await selector.locator("option").allTextContents()).toEqual([
+    "English",
+    "Português",
+    "Español",
+  ]);
 });
 
 test.describe("Portuguese browser locale", () => {
@@ -68,23 +71,23 @@ test.describe("unsupported browser locale", () => {
 test("header language selector switches immediately and persists across navigation", async ({ page }) => {
   await mockInstances(page);
   await page.goto("/");
-  const selector = page.getByRole("group", { name: "Select language" });
+  const selector = page.getByRole("combobox", { name: "Select language" });
 
-  await selector.getByRole("button", { name: "Español" }).click();
+  await selector.selectOption("es");
   await expect(page.getByRole("heading", { level: 1, name: "Herramientas" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await expect(page).toHaveURL(/lang=es/);
-  await expect(selector.getByRole("button", { name: "Español" })).toHaveAttribute("aria-pressed", "true");
+  await expect(selector).toHaveValue("es");
 
   await page.getByRole("link", { name: "Constructor de Listas de Reproducción de YouTube" }).click();
   await expect(page).toHaveURL(/\/tools\/playlist-builder\/\?lang=es/);
   await expect(page.getByLabel("Título de la lista de reproducción")).toBeVisible();
 
-  await selector.getByRole("button", { name: "Português" }).click();
+  await selector.selectOption("pt");
   await expect(page.getByLabel("Título da playlist")).toBeVisible();
   await expect(page).toHaveURL(/lang=pt/);
 
-  await selector.getByRole("button", { name: "English" }).click();
+  await selector.selectOption("en");
   await expect(page.getByLabel("Playlist title")).toBeVisible();
 });
 
