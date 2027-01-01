@@ -72,9 +72,7 @@ const shareEmail = document.querySelector("#share-email");
 const videoTitles = new Map();
 const videoSearchTerms = new Map();
 const entryList = document.querySelector("#entry-list");
-const entryPlayerWrap = document.querySelector("#entry-player-wrap");
-const entryPlayer = document.querySelector("#entry-player");
-const inlinePlayback = { videoId: null };
+const inlinePlayback = { videoId: null, frame: null };
 const autoCloseToggle = document.querySelector("#auto-close-toggle");
 let autoCloseEnabled = true;
 
@@ -596,9 +594,9 @@ function renderInlinePlayer(result) {
 }
 
 function stopInlinePlayback() {
+  if (inlinePlayback.frame) inlinePlayback.frame.removeAttribute("src");
   inlinePlayback.videoId = null;
-  if (entryPlayerWrap) entryPlayerWrap.hidden = true;
-  if (entryPlayer) entryPlayer.removeAttribute("src");
+  inlinePlayback.frame = null;
 }
 
 function playEntryVideo(videoId) {
@@ -608,12 +606,14 @@ function playEntryVideo(videoId) {
     renderEntryList();
     return;
   }
+  stopInlinePlayback();
   inlinePlayback.videoId = videoId;
-  if (entryPlayer) {
-    entryPlayer.title = "Playlist entry player";
-    entryPlayer.setAttribute("src", `https://www.youtube.com/embed/${videoId}?autoplay=1`);
-  }
-  if (entryPlayerWrap) entryPlayerWrap.hidden = false;
+  inlinePlayback.frame = document.createElement("iframe");
+  inlinePlayback.frame.className = "entry-player-frame";
+  inlinePlayback.frame.title = "Playlist entry player";
+  inlinePlayback.frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+  inlinePlayback.frame.setAttribute("allowfullscreen", "");
+  inlinePlayback.frame.src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
   renderEntryList();
 }
 
@@ -640,10 +640,28 @@ function renderEntryList() {
     const li = document.createElement("li");
     li.className = "entry-item";
     const label = videoTitles.get(entry.videoId) || entry.raw;
+    const isPlaying = inlinePlayback.videoId === entry.videoId;
+
+    const row = document.createElement("div");
+    row.className = "entry-row";
+
+    const thumb = document.createElement("img");
+    thumb.className = "entry-thumb";
+    thumb.src = `https://i.ytimg.com/vi/${entry.videoId}/mqdefault.jpg`;
+    thumb.alt = "";
+    thumb.width = 120;
+    thumb.height = 68;
+    thumb.loading = "lazy";
+    thumb.referrerPolicy = "no-referrer";
+    row.append(thumb);
+
     const name = document.createElement("span");
     name.className = "entry-item-label";
     name.textContent = label;
-    li.append(name);
+    row.append(name);
+
+    const actions = document.createElement("div");
+    actions.className = "entry-actions";
 
     const removeButton = document.createElement("button");
     removeButton.type = "button";
@@ -652,7 +670,7 @@ function renderEntryList() {
     removeButton.setAttribute("aria-label", `Remove ${label} from playlist`);
     removeButton.title = "Remove";
     removeButton.addEventListener("click", () => removeEntryRaw(entry.raw));
-    li.append(removeButton);
+    actions.append(removeButton);
 
     const searchTerm = videoSearchTerms.get(entry.videoId) || entry.raw;
     const searchButton = document.createElement("button");
@@ -662,9 +680,8 @@ function renderEntryList() {
     searchButton.setAttribute("aria-label", `Search ${searchTerm} in Invidious`);
     searchButton.title = "Search";
     searchButton.addEventListener("click", () => openEntrySearch(searchTerm));
-    li.append(searchButton);
+    actions.append(searchButton);
 
-    const isPlaying = inlinePlayback.videoId === entry.videoId;
     const playButton = document.createElement("button");
     playButton.type = "button";
     playButton.className = "button primary entry-play-button";
@@ -672,7 +689,18 @@ function renderEntryList() {
     playButton.setAttribute("aria-label", `${isPlaying ? "Stop" : "Play"} ${label}`);
     playButton.title = isPlaying ? "Stop" : "Play";
     playButton.addEventListener("click", () => playEntryVideo(entry.videoId));
-    li.append(playButton);
+    actions.append(playButton);
+
+    row.append(actions);
+    li.append(row);
+
+    if (isPlaying && inlinePlayback.frame) {
+      const slot = document.createElement("div");
+      slot.className = "entry-player-slot";
+      slot.append(inlinePlayback.frame);
+      li.append(slot);
+    }
+
     entryList.append(li);
   }
 }

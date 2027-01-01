@@ -328,7 +328,7 @@ test("Share button reveals Copy, WhatsApp, Telegram, and Email and shares the vi
   expect(await page.evaluate(() => window.__clipboardText)).toBe(expectedMessage);
 });
 
-test("per-entry Play/Stop controls show a hidden YouTube embed and Remove deletes the entry line", async ({ page }) => {
+test("per-entry Play/Stop controls show an inline YouTube embed inside the entry box and Remove deletes the entry line", async ({ page }) => {
   await page.route(INSTANCES_URL, (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
 
@@ -340,22 +340,27 @@ test("per-entry Play/Stop controls show a hidden YouTube embed and Remove delete
   await entries.fill([ID_A, ID_B].join("\n"));
 
   const entryList = page.locator("#entry-list");
-  await expect(entryList.locator(".entry-item")).toHaveCount(2);
-  await expect(page.locator("#entry-player-wrap")).toBeHidden();
-  await expect(page.locator("#entry-player")).not.toHaveAttribute("src", /.+/);
+  const items = entryList.locator(".entry-item");
+  await expect(items).toHaveCount(2);
+  await expect(page.locator("#entry-player-wrap")).toHaveCount(0);
+
+  const firstItem = items.nth(0);
+  const secondItem = items.nth(1);
+  await expect(firstItem.locator(".entry-thumb")).toHaveAttribute("src", `https://i.ytimg.com/vi/${ID_A}/mqdefault.jpg`);
+  await expect(secondItem.locator(".entry-thumb")).toHaveAttribute("src", `https://i.ytimg.com/vi/${ID_B}/mqdefault.jpg`);
+  // Thumbnail is shown to the left of the text within the row.
+  await expect(firstItem.locator(".entry-row .entry-thumb + .entry-item-label")).toHaveCount(1);
 
   const playA = page.getByRole("button", { name: `Play ${ID_A}` });
   await playA.click();
-  await expect(page.locator("#entry-player-wrap")).toBeVisible();
-  await expect(page.locator("#entry-player")).toHaveAttribute(
-    "src",
-    `https://www.youtube.com/embed/${ID_A}?autoplay=1`,
-  );
+  const inlineFrame = firstItem.locator("iframe.entry-player-frame");
+  await expect(inlineFrame).toBeVisible();
+  await expect(inlineFrame).toHaveAttribute("src", `https://www.youtube.com/embed/${ID_A}?autoplay=1`);
+  await expect(secondItem.locator("iframe.entry-player-frame")).toHaveCount(0);
   await expect(page.getByRole("button", { name: `Stop ${ID_A}` })).toBeVisible();
 
   await page.getByRole("button", { name: `Stop ${ID_A}` }).click();
-  await expect(page.locator("#entry-player-wrap")).toBeHidden();
-  await expect(page.locator("#entry-player")).not.toHaveAttribute("src", /.+/);
+  await expect(firstItem.locator("iframe.entry-player-frame")).toHaveCount(0);
   await expect(playA).toBeVisible();
 
   await page.getByRole("button", { name: `Remove ${ID_A} from playlist` }).click();
