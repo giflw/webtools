@@ -48,6 +48,10 @@ const shareWhatsapp = document.querySelector("#share-whatsapp");
 const shareTelegram = document.querySelector("#share-telegram");
 const shareEmail = document.querySelector("#share-email");
 const videoTitles = new Map();
+const entryList = document.querySelector("#entry-list");
+const entryPlayerWrap = document.querySelector("#entry-player-wrap");
+const entryPlayer = document.querySelector("#entry-player");
+const inlinePlayback = { videoId: null };
 
 const embeddedPanel = document.querySelector("#embedded-panel");
 const hostSelect = document.querySelector("#invidious-host");
@@ -62,10 +66,6 @@ const retryResultsButton = document.querySelector("#retry-results");
 const playerPlaceholder = document.querySelector("#player-placeholder");
 const playerIframe = document.querySelector("#invidious-player");
 const playerStatus = document.querySelector("#player-status");
-const currentVideoLabel = document.querySelector("#current-video-label");
-const addCurrentButton = document.querySelector("#add-current-video");
-const openCurrentVideo = document.querySelector("#open-current-video");
-const embeddedStatus = document.querySelector("#embedded-status");
 
 const playlistState = {
   title: "",
@@ -188,6 +188,7 @@ function renderPlaylist() {
     openPlaylist.hidden = true;
     openPlaylist.removeAttribute("href");
   }
+  renderEntryList();
   updateMessage();
 }
 
@@ -303,6 +304,7 @@ clearButton.addEventListener("click", () => {
   playlistState.entriesText = "";
   playlistState.embeddedIds = [];
   playlistStatus.textContent = "";
+  stopInlinePlayback();
   videoTitles.clear();
   renderPlaylist();
   syncTermsFromEntries();
@@ -471,31 +473,75 @@ function clearCurrentVideo() {
   playerIframe.hidden = true;
   playerPlaceholder.hidden = false;
   playerStatus.textContent = "";
-  currentVideoLabel.textContent = "No video selected";
-  openCurrentVideo.hidden = true;
-  openCurrentVideo.removeAttribute("href");
 }
 
-function renderCurrentVideo() {
-  const video = embeddedState.currentVideo;
-  if (!video) {
-    currentVideoLabel.textContent = "No video selected";
-    openCurrentVideo.hidden = true;
-    openCurrentVideo.removeAttribute("href");
+function stopInlinePlayback() {
+  inlinePlayback.videoId = null;
+  if (entryPlayerWrap) entryPlayerWrap.hidden = true;
+  if (entryPlayer) entryPlayer.removeAttribute("src");
+}
+
+function playEntryVideo(videoId) {
+  if (!VIDEO_ID_PATTERN.test(videoId)) return;
+  if (inlinePlayback.videoId === videoId) {
+    stopInlinePlayback();
+    renderEntryList();
     return;
   }
+  inlinePlayback.videoId = videoId;
+  if (entryPlayer) {
+    entryPlayer.title = "Playlist entry player";
+    entryPlayer.setAttribute("src", `https://www.youtube.com/embed/${videoId}?autoplay=1`);
+  }
+  if (entryPlayerWrap) entryPlayerWrap.hidden = false;
+  renderEntryList();
+}
 
-  currentVideoLabel.textContent = video.author
-    ? `${video.title} — ${video.author}`
-    : video.title;
+function removeEntryRaw(raw) {
+  const lines = entriesInput.value.split("\n");
+  const target = String(raw).trim();
+  const index = lines.findIndex((line) => line.trim() === target);
+  if (index === -1) return;
+  lines.splice(index, 1);
+  entriesInput.value = lines.filter((line, i, arr) => !(line.trim() === "" && i === arr.length - 1 && arr.length > 1)).join("\n");
+  playlistState.entriesText = entriesInput.value;
+  if (inlinePlayback.videoId) stopInlinePlayback();
+  renderPlaylist();
+  syncTermsFromEntries();
+}
 
-  const watchUrl = buildYouTubeWatchUrl(video.videoId);
-  if (watchUrl) {
-    openCurrentVideo.href = watchUrl;
-    openCurrentVideo.hidden = false;
-  } else {
-    openCurrentVideo.hidden = true;
-    openCurrentVideo.removeAttribute("href");
+function renderEntryList() {
+  if (!entryList) return;
+  entryList.replaceChildren();
+  const validEntries = (draft?.entries || []).filter(
+    (entry) => entry.status === "valid" && VIDEO_ID_PATTERN.test(entry.videoId),
+  );
+  for (const entry of validEntries) {
+    const li = document.createElement("li");
+    li.className = "entry-item";
+    const label = videoTitles.get(entry.videoId) || entry.raw;
+    const name = document.createElement("span");
+    name.className = "entry-item-label";
+    name.textContent = label;
+    li.append(name);
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "button secondary entry-remove-button";
+    removeButton.textContent = "Remove";
+    removeButton.setAttribute("aria-label", `Remove ${label} from playlist`);
+    removeButton.addEventListener("click", () => removeEntryRaw(entry.raw));
+    li.append(removeButton);
+
+    const isPlaying = inlinePlayback.videoId === entry.videoId;
+    const playButton = document.createElement("button");
+    playButton.type = "button";
+    playButton.className = "button primary entry-play-button";
+    playButton.textContent = isPlaying ? "Stop" : "Play";
+    playButton.setAttribute("aria-label", `${isPlaying ? "Stop" : "Play"} ${label}`);
+    playButton.addEventListener("click", () => playEntryVideo(entry.videoId));
+    li.append(playButton);
+    entryList.append(li);
   }
 }
 
@@ -761,14 +807,12 @@ function selectVideo(result) {
   };
 
   if (isSame) {
-    renderCurrentVideo();
-    updateResultSelection();
+      updateResultSelection();
     return;
   }
 
   clearPlayerTimer();
   embeddedState.playerStatus = "loading";
-  renderCurrentVideo();
   renderPlayer();
   updateResultSelection();
   playerStatus.textContent = "Loading video in the embedded player…";
@@ -951,10 +995,7 @@ hostSelect.addEventListener("change", () => {
   embeddedState.searchTabs = [];
   embeddedState.activeTabIndex = -1;
   renderResults();
-  renderCurrentVideo();
   updateBrowseButtons();
-  embeddedStatus.textContent =
-    "Switched Invidious instance. Search or browse to pick a video.";
   void runTermSearches(derivedSearchTerms());
 });
 
@@ -1035,10 +1076,6 @@ function showNotification(message) {
   }, 3000);
 }
 
-addCurrentButton.addEventListener("click", () => {
-  addVideoToPlaylist(embeddedState.currentVideo);
-});
-
 playerIframe.addEventListener("load", () => {
   if (
     !embeddedState.currentVideo ||
@@ -1063,6 +1100,5 @@ playerIframe.addEventListener("error", () => {
 renderPlaylist();
 renderInstances();
 renderResults();
-renderCurrentVideo();
 renderPlayer();
 loadInstances();

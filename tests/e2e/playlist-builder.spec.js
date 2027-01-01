@@ -325,3 +325,41 @@ test("Share button reveals Copy, WhatsApp, Telegram, and Email and shares the vi
   await expect(page.locator("#playlist-status")).toHaveText("Message copied.");
   expect(await page.evaluate(() => window.__clipboardText)).toBe(expectedMessage);
 });
+
+test("per-entry Play/Stop controls show a hidden YouTube embed and Remove deletes the entry line", async ({ page }) => {
+  await page.route(INSTANCES_URL, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+
+  await page.goto("/tools/playlist-builder/");
+
+  const title = page.getByLabel("Playlist title");
+  const entries = page.getByLabel("YouTube links or video IDs");
+  await title.fill("My Mix");
+  await entries.fill([ID_A, ID_B].join("\n"));
+
+  const entryList = page.locator("#entry-list");
+  await expect(entryList.locator(".entry-item")).toHaveCount(2);
+  await expect(page.locator("#entry-player-wrap")).toBeHidden();
+  await expect(page.locator("#entry-player")).not.toHaveAttribute("src", /.+/);
+
+  const playA = page.getByRole("button", { name: `Play ${ID_A}` });
+  await playA.click();
+  await expect(page.locator("#entry-player-wrap")).toBeVisible();
+  await expect(page.locator("#entry-player")).toHaveAttribute(
+    "src",
+    `https://www.youtube.com/embed/${ID_A}?autoplay=1`,
+  );
+  await expect(page.getByRole("button", { name: `Stop ${ID_A}` })).toBeVisible();
+
+  await page.getByRole("button", { name: `Stop ${ID_A}` }).click();
+  await expect(page.locator("#entry-player-wrap")).toBeHidden();
+  await expect(page.locator("#entry-player")).not.toHaveAttribute("src", /.+/);
+  await expect(playA).toBeVisible();
+
+  await page.getByRole("button", { name: `Remove ${ID_A} from playlist` }).click();
+  await expect(entries).toHaveValue(ID_B);
+  await expect(entryList.locator(".entry-item")).toHaveCount(1);
+  await expect(page.getByLabel("Generated playlist link")).toHaveValue(
+    buildExpectedUrl([ID_B], "My Mix"),
+  );
+});

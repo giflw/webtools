@@ -281,8 +281,6 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   const resultsStatus = page.locator("#results-status");
   const iframe = page.getByTitle("Embedded Invidious player");
   const playerStatus = page.locator("#player-status");
-  const currentLabel = page.locator("#current-video-label");
-  const addButton = page.getByRole("button", { name: "Add current video to playlist" });
   const embeddedStatus = page.locator("#embedded-status");
 
   await entries.fill(`${VIDEO_B}\nlofi`);
@@ -299,17 +297,10 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   await expect(playerStatus).toHaveText(
     "The player frame finished loading. If the video does not play, try another Invidious instance or open the video on YouTube.",
   );
-  await expect(currentLabel).toContainText("Alpha Lofi One");
   await expect(page.getByText(/Some public Invidious instances block embedding or playback/)).toBeVisible();
 
-  const openCurrent = page.getByRole("link", { name: "Open current video on YouTube" });
-  await expect(openCurrent).toBeVisible();
-  await expect(openCurrent).toHaveAttribute("href", `https://www.youtube.com/watch?v=${VIDEO_A}`);
-  await expect(openCurrent).toHaveAttribute("target", "_blank");
-  expect(await openCurrent.getAttribute("rel")).toContain("noopener");
-  expect(await openCurrent.getAttribute("rel")).toContain("noreferrer");
 
-  await addButton.click();
+  await results.getByRole("button", { name: `Add ${VIDEO_A} to playlist` }).click();
   await expect(page.locator("#playlist-notification")).toHaveText('"Alpha Lofi One" added to playlist.');
   await expect(entries).toHaveValue(
     `${VIDEO_B}\nlofi\nhttps://www.youtube.com/watch?v=${VIDEO_A}`,
@@ -318,7 +309,7 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   await expect(playlistUrl).toHaveValue(afterFirstAdd);
   await expect(page.locator("#playlist-count")).toHaveText("Playlist size: 2 videos");
 
-  await addButton.click();
+  await results.getByRole("button", { name: `Add ${VIDEO_A} to playlist` }).click();
   await expect(page.locator("#playlist-notification")).toHaveText("That video is already in the playlist.");
   const entriesAfterDuplicate = await entries.inputValue();
   expect(entriesAfterDuplicate.match(new RegExp(VIDEO_A, "g"))).toHaveLength(1);
@@ -330,8 +321,7 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   await expect(trendingResult).toBeVisible();
   await trendingResult.click();
   await expect(iframe).toHaveAttribute("src", `${ALPHA_URI}/embed/${VIDEO_C}`);
-  await expect(currentLabel).toContainText("Alpha Trending Video");
-  await addButton.click();
+  await results.getByRole("button", { name: `Add ${VIDEO_C} to playlist` }).click();
   await expect(page.locator("#playlist-notification")).toHaveText(
     '"Alpha Trending Video" added to playlist.',
   );
@@ -340,25 +330,19 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   await expect(page.locator("#playlist-count")).toHaveText("Playlist size: 3 videos");
 
   await host.selectOption(BETA_URI);
-  await expect(embeddedStatus).toHaveText("Switched Invidious instance. Search or browse to pick a video.");
   await expect(title).toHaveValue("My Mix");
   await expect(entries).toHaveValue(new RegExp(VIDEO_B));
   await expect(playlistUrl).toHaveValue(finalUrl);
-  await expect(currentLabel).toHaveText("No video selected");
   await expect(iframe).toBeHidden();
   expect(await iframe.getAttribute("src")).toBeNull();
-  await expect(openCurrent).toBeHidden();
   const betaResult = results.getByRole("button", { name: /Beta Result Video/ });
   await expect(betaResult).toBeVisible();
   await betaResult.click();
   await expect(iframe).toHaveAttribute("src", `${BETA_URI}/embed/${VIDEO_A}`);
-  await expect(currentLabel).toContainText("Beta Result Video");
-  await expect(openCurrent).toHaveAttribute("href", `https://www.youtube.com/watch?v=${VIDEO_A}`);
 
   await expect(page.locator("#embedded-panel")).toBeVisible();
   await expect(host).toHaveValue(BETA_URI);
   await expect(results.getByRole("button", { name: /Beta Result Video/ })).toBeVisible();
-  await expect(currentLabel).toContainText("Beta Result Video");
   await expect(iframe).toBeVisible();
   await expect(iframe).toHaveAttribute("src", `${BETA_URI}/embed/${VIDEO_A}`);
   await expect(playlistUrl).toHaveValue(finalUrl);
@@ -384,12 +368,6 @@ test("embedded mode handles empty query, empty results, errors with retry, and n
 
   const host = page.getByLabel("Invidious instance");
   await expect(host).toBeEnabled();
-
-  const addButton = page.getByRole("button", { name: "Add current video to playlist" });
-  await addButton.click();
-  await expect(page.locator("#playlist-notification")).toHaveText("Select a video first.");
-  await expect(entries).toHaveValue("");
-  await expect(page.getByLabel("Generated playlist link")).toBeHidden();
 
   const resultsStatus = page.locator("#results-status");
   const results = page.getByRole("list", { name: "Video results" });
@@ -572,13 +550,9 @@ test("switching hosts cancels an in-flight search and ignores the stale response
   await expect(resultsStatus).toHaveText("Searching…");
 
   await host.selectOption(BETA_URI);
-  await expect(page.locator("#embedded-status")).toHaveText(
-    "Switched Invidious instance. Search or browse to pick a video.",
-  );
   await page.waitForTimeout(650);
   await expect(results.getByRole("button", { name: /Beta Result Video/ })).toBeVisible();
   await expect(results.getByRole("button", { name: /Alpha Lofi One/ })).toHaveCount(0);
-  await expect(page.locator("#current-video-label")).toHaveText("No video selected");
   await expect(host).toHaveValue(BETA_URI);
   expect(alpha.getSearchCalls()).toBe(1);
 });
@@ -598,7 +572,6 @@ test("embedded player timeout shows fallback guidance and the YouTube link", asy
 
   const iframe = page.getByTitle("Embedded Invidious player");
   const playerStatus = page.locator("#player-status");
-  const openCurrent = page.getByRole("link", { name: "Open current video on YouTube" });
   await expect(iframe).toHaveAttribute("src", `${ALPHA_URI}/embed/${VIDEO_A}`);
   await expect(playerStatus).toHaveText("Loading video in the embedded player…");
 
@@ -606,8 +579,6 @@ test("embedded player timeout shows fallback guidance and the YouTube link", asy
   await expect(playerStatus).toHaveText(
     "The embedded player may not have loaded. Try another Invidious instance or open the video on YouTube.",
   );
-  await expect(openCurrent).toBeVisible();
-  await expect(openCurrent).toHaveAttribute("href", `https://www.youtube.com/watch?v=${VIDEO_A}`);
 
   alpha.releaseEmbed();
 });
@@ -628,7 +599,6 @@ test("embedded player errors show fallback guidance without breaking the manual 
 
   const iframe = page.getByTitle("Embedded Invidious player");
   const playerStatus = page.locator("#player-status");
-  const openCurrent = page.getByRole("link", { name: "Open current video on YouTube" });
   await expect(iframe).toHaveAttribute("src", `${ALPHA_URI}/embed/${VIDEO_A}`);
   await expect(playerStatus).toHaveText(
     "The player frame finished loading. If the video does not play, try another Invidious instance or open the video on YouTube.",
@@ -638,8 +608,6 @@ test("embedded player errors show fallback guidance without breaking the manual 
   await expect(playerStatus).toHaveText(
     "The embedded player may not have loaded. Try another Invidious instance or open the video on YouTube.",
   );
-  await expect(openCurrent).toBeVisible();
-  await expect(openCurrent).toHaveAttribute("target", "_blank");
 
   await page.getByLabel("Playlist title").fill("Still Works");
   await page.getByLabel("YouTube links or video IDs").fill(VIDEO_B);
@@ -735,7 +703,7 @@ test("unrecognized lines are searched as individual Invidious terms with manual 
   const alphaResult = results.getByRole("button", { name: /Alpha Lofi One/ });
   await expect(alphaResult).toBeVisible();
   await alphaResult.click();
-  await page.getByRole("button", { name: "Add current video to playlist" }).click();
+  await page.getByRole("button", { name: `Add ${VIDEO_A} to playlist` }).click();
   await expect(page.locator("#playlist-count")).toHaveText("Playlist size: 2 videos");
   await expect(playlistUrl).toHaveValue(
     `https://www.youtube.com/watch_videos?video_ids=${VIDEO_B},${VIDEO_A}&title=Discovery%20Mix`,

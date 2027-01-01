@@ -40,10 +40,7 @@
     "playerTitle": "Embedded Invidious player",
     "playerPlaceholder": "Select a video from the results to play it here.",
     "playerWarning": "Some public Invidious instances block embedding or playback. If the player does not load, choose another Invidious instance or open the video on YouTube.",
-    "currentHeading": "Current video",
-    "currentNone": "No video selected",
-    "addCurrent": "Add current video to playlist",
-    "openCurrent": "Open current video on YouTube"
+    "disclaimer": "Public Invidious instances are independent third-party services and may be unavailable or block embedded playback. Choose another instance or open the video on YouTube if playback fails."
   },
   "share": {
     "button": "Share",
@@ -52,5 +49,10 @@
     "whatsapp": "WhatsApp",
     "telegram": "Telegram",
     "email": "Email"
+  },
+  "entryList": {
+    "remove": "Remove",
+    "play": "Play",
+    "stop": "Stop"
   }
 }

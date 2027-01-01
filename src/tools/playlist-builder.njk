@@ -26,6 +26,10 @@ scripts:
       <div class="field">
         <label for="playlist-entries" data-i18n="form.entriesLabel">YouTube links or video IDs</label>
         <textarea id="playlist-entries" name="entries" rows="8" aria-describedby="playlist-entries-help playlist-entries-error" aria-invalid="false" placeholder="https://www.youtube.com/watch?v=..."></textarea>
+        <ul id="entry-list" class="entry-list" aria-label="Playlist entries"></ul>
+        <div id="entry-player-wrap" class="entry-player-wrap" hidden>
+          <iframe id="entry-player" title="Playlist entry player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        </div>
         <p id="playlist-entries-help" class="field-help">Enter one YouTube link, video ID, or Invidious search term per line, or separate entries with commas. Supports youtube.com watch links, youtu.be short links, Shorts, embed, live, and bare 11-character video IDs. Unrecognized lines are searched automatically in Invidious.</p>
         <p id="playlist-count" class="playlist-count" role="status" aria-live="polite" aria-atomic="true">Playlist size: 0 videos</p>
         <p id="playlist-entries-error" class="field-error" hidden></p>
@@ -126,13 +130,7 @@ scripts:
           <p id="player-status" class="status-message" role="status" aria-live="polite"></p>
           <p id="player-warning" class="player-note">Some public Invidious instances block embedding or playback. If the player does not load, choose another Invidious instance or open the video on YouTube.</p>
 
-          <div class="current-video-panel">
-            <h3 data-i18n="embedded.currentHeading">Current video</h3>
-            <p id="current-video-label" aria-live="polite" data-i18n="embedded.currentNone">No video selected</p>
-            <div class="form-actions">
-              <button type="button" class="button primary" id="add-current-video" data-i18n="embedded.addCurrent">Add current video to playlist</button>
-              <a id="open-current-video" class="button secondary" target="_blank" rel="noopener noreferrer" hidden>Open current video on YouTube</a>
-            </div>
+      <p class="invidious-disclaimer" role="note" data-i18n="embedded.disclaimer">Public Invidious instances are independent third-party services and may be unavailable or block embedded playback. Choose another instance or open the video on YouTube if playback fails.</p>
             <p id="embedded-status" class="status-message" role="status" aria-live="polite"></p>
           </div>
         </div>
