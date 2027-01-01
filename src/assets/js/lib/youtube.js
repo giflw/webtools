@@ -21,7 +21,7 @@ const PATH_VIDEO_ROUTES = new Set(["shorts", "embed", "live", "v"]);
 
 export function splitEntries(text) {
   return String(text ?? "")
-    .split(/[\r\n,]+/)
+    .split(/[\r\n]+/)
     .map((segment) => segment.trim())
     .filter(Boolean);
 }

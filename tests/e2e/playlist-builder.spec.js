@@ -24,7 +24,7 @@ test("playlist form shows labelled controls, help text, and neutral initial stat
   await expect(page.locator("#playlist-title-error")).toBeHidden();
   await expect(page.locator("#playlist-entries-error")).toBeHidden();
   await expect(page.locator("#playlist-entries-help")).toContainText(/YouTube link.*per line/i);
-  await expect(page.locator("#playlist-entries-help")).toContainText(/commas/i);
+  await expect(page.locator("#playlist-entries-help")).not.toContainText(/commas/i);
   await expect(page.locator("#playlist-entries-help")).toContainText(/Shorts/i);
   await expect(page.locator("#playlist-entries-help")).toContainText(/Invidious/i);
   const playlistCount = page.locator("#playlist-count");
@@ -256,20 +256,22 @@ test("message lists video titles for each entry and appends the playlist link af
 
   await page.getByRole("button", { name: `Add ${ID_B} to playlist` }).click();
 
-  const expectedLink = buildExpectedUrl([ID_A, ID_B], "Road Trip");
+  // Adding the search result replaces the original "lofi" term line with the video URL.
+  const expectedLink = buildExpectedUrl([ID_B, ID_A], "Road Trip");
   await expect(page.getByLabel("Generated playlist link")).toHaveValue(expectedLink);
+  await expect(entries).toHaveValue(`https://www.youtube.com/watch?v=${ID_B}\n${ID_A}`);
 
   const message = page.locator("#message");
   await expect(message).toBeVisible();
   expect(await message.locator("#message-text").textContent()).toBe(
-    `${ID_A}\nAlpha Lofi One\n\n${expectedLink}`,
+    `Alpha Lofi One\n${ID_A}\n\n${expectedLink}`,
   );
 
   const copyMessage = page.getByRole("button", { name: "Copy message" });
   await copyMessage.click();
   await expect(page.locator("#playlist-status")).toHaveText("Message copied.");
   expect(await page.evaluate(() => window.__clipboardText)).toBe(
-    `${ID_A}\nAlpha Lofi One\n\n${expectedLink}`,
+    `Alpha Lofi One\n${ID_A}\n\n${expectedLink}`,
   );
 });
 

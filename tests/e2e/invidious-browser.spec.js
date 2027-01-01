@@ -304,7 +304,7 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   await results.getByRole("button", { name: `Add ${VIDEO_A} to playlist` }).click();
   await expect(page.locator("#playlist-notification")).toHaveText('"Alpha Lofi One" added to playlist.');
   await expect(entries).toHaveValue(
-    `${VIDEO_B}\nlofi\nhttps://www.youtube.com/watch?v=${VIDEO_A}`,
+    `${VIDEO_B}\nhttps://www.youtube.com/watch?v=${VIDEO_A}`,
   );
   const afterFirstAdd = `https://www.youtube.com/watch_videos?video_ids=${VIDEO_B},${VIDEO_A}&title=My%20Mix`;
   await expect(playlistUrl).toHaveValue(afterFirstAdd);
@@ -335,6 +335,8 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   await expect(entries).toHaveValue(new RegExp(VIDEO_B));
   await expect(playlistUrl).toHaveValue(finalUrl);
   await expect(iframe).toHaveCount(0);
+  // Original search term was replaced when added; use entry search to query the new host.
+  await page.getByRole("button", { name: `Search ${VIDEO_B} in Invidious` }).click();
   const betaResult = results.getByRole("button", { name: /Beta Result Video/ });
   await expect(betaResult).toBeVisible();
   await betaResult.click();
@@ -636,7 +638,7 @@ test("result list add button adds a video to the playlist and notifies", async (
     '"Alpha Lofi One" added to playlist.',
   );
   await expect(page.getByLabel("YouTube links or video IDs")).toHaveValue(
-    `lofi\nhttps://www.youtube.com/watch?v=${VIDEO_A}`,
+    `https://www.youtube.com/watch?v=${VIDEO_A}`,
   );
   await expect(page.locator("#playlist-count")).toHaveText("Playlist size: 1 video");
 });
@@ -752,15 +754,14 @@ test("tab close buttons, auto-close chip, and per-entry search button manage res
   await page.getByRole("button", { name: `Add ${VIDEO_A} to playlist` }).click();
   await expect(tablist.getByRole("tab", { name: "chill" })).toBeVisible();
 
-  // Per-entry search button beside Remove creates/selects a tab for raw entry text
+  // Per-entry search button uses the original search term (not the added URL)
   const rawUrl = `https://www.youtube.com/watch?v=${VIDEO_A}`;
-  const searchEntry = page.getByRole("button", { name: `Search ${rawUrl} in Invidious` });
+  await expect(entries).toHaveValue(rawUrl);
+  const searchEntry = page.getByRole("button", { name: "Search chill in Invidious" });
   await expect(searchEntry).toBeVisible();
   await expect(page.getByRole("button", { name: "Remove Alpha Lofi One from playlist" })).toBeVisible();
+  await page.getByRole("tab", { name: "All" }).click();
   await searchEntry.click();
-  await expect(tablist.getByRole("tab", { name: rawUrl })).toBeVisible();
-  await page.getByRole("tab", { name: "chill" }).click();
-  await searchEntry.click();
-  await expect(tablist.getByRole("tab", { name: rawUrl })).toHaveCount(1);
-  await expect(tablist.getByRole("tab", { name: rawUrl })).toHaveAttribute("aria-selected", "true");
+  await expect(tablist.getByRole("tab", { name: "chill" })).toHaveCount(1);
+  await expect(tablist.getByRole("tab", { name: "chill" })).toHaveAttribute("aria-selected", "true");
 });

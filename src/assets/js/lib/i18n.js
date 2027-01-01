@@ -88,8 +88,16 @@ async function loadBundle(bundles, scope, language, basePath, fetchImpl) {
 export function applyTranslations(doc, bundles, scope, code) {
   for (const element of doc.querySelectorAll("[data-i18n]")) {
     const key = element.getAttribute("data-i18n");
-    const value = lookupKey(bundles, scope, code, key, element.textContent);
-    if (value !== undefined) element.textContent = value;
+    const label = element.querySelector(".button-label");
+    const fallbackText = label ? label.textContent : element.textContent;
+    const value = lookupKey(bundles, scope, code, key, fallbackText);
+    if (value !== undefined) {
+      if (label) {
+        label.textContent = value;
+      } else {
+        element.textContent = value;
+      }
+    }
   }
   for (const [attr, target] of [
     ["data-i18n-placeholder", "placeholder"],

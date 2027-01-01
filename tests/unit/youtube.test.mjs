@@ -20,8 +20,9 @@ const ID_A = "dQw4w9WgXcQ";
 const ID_B = "9bZkp7q19f0";
 const ID_C = "M7lc1UVf-VE";
 
-test("splitEntries splits on newlines and commas and trims blank entries", () => {
-  assert.deepEqual(splitEntries(" a, b \n c\r\n\n d ,, "), ["a", "b", "c", "d"]);
+test("splitEntries splits on newlines only and trims blank entries", () => {
+  assert.deepEqual(splitEntries(" a \n b\r\n\n c "), ["a", "b", "c"]);
+  assert.deepEqual(splitEntries("dQw4w9WgXcQ,9bZkp7q19f0"), ["dQw4w9WgXcQ,9bZkp7q19f0"]);
   assert.deepEqual(splitEntries(""), []);
   assert.deepEqual(splitEntries(null), []);
 });

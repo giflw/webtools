@@ -19,6 +19,27 @@ import { closeTabByKey, selectOrCreateTab } from "./lib/search-tabs.js";
 
 const PLAYER_LOAD_TIMEOUT_MS = 5000;
 
+const ICONS = {
+  remove: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4 4 12"/></svg>',
+  search: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4"/><path d="m10 10 3 3"/></svg>',
+  play: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.5 12.5 8 5 12.5z"/></svg>',
+  stop: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1"/></svg>',
+  add: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>',
+  close: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4 4 12"/></svg>',
+};
+
+function setButtonContent(button, iconKey, label) {
+  button.classList.add("has-icon");
+  const icon = document.createElement("span");
+  icon.className = "button-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.innerHTML = ICONS[iconKey] || "";
+  const text = document.createElement("span");
+  text.className = "button-label";
+  text.textContent = label;
+  button.replaceChildren(icon, text);
+}
+
 const titleInput = document.querySelector("#playlist-title");
 const titleError = document.querySelector("#playlist-title-error");
 const entriesInput = document.querySelector("#playlist-entries");
@@ -49,6 +70,7 @@ const shareWhatsapp = document.querySelector("#share-whatsapp");
 const shareTelegram = document.querySelector("#share-telegram");
 const shareEmail = document.querySelector("#share-email");
 const videoTitles = new Map();
+const videoSearchTerms = new Map();
 const entryList = document.querySelector("#entry-list");
 const entryPlayerWrap = document.querySelector("#entry-player-wrap");
 const entryPlayer = document.querySelector("#entry-player");
@@ -56,10 +78,18 @@ const inlinePlayback = { videoId: null };
 const autoCloseToggle = document.querySelector("#auto-close-toggle");
 let autoCloseEnabled = true;
 
+function syncAutoCloseToggle() {
+  if (!autoCloseToggle) return;
+  autoCloseToggle.setAttribute("aria-checked", String(autoCloseEnabled));
+  autoCloseToggle.setAttribute("aria-pressed", String(autoCloseEnabled));
+  autoCloseToggle.classList.toggle("is-on", autoCloseEnabled);
+}
+
 if (autoCloseToggle) {
+  syncAutoCloseToggle();
   autoCloseToggle.addEventListener("click", () => {
     autoCloseEnabled = !autoCloseEnabled;
-    autoCloseToggle.setAttribute("aria-pressed", String(autoCloseEnabled));
+    syncAutoCloseToggle();
   });
 }
 
@@ -618,25 +648,29 @@ function renderEntryList() {
     const removeButton = document.createElement("button");
     removeButton.type = "button";
     removeButton.className = "button secondary entry-remove-button";
-    removeButton.textContent = "Remove";
+    setButtonContent(removeButton, "remove", "Remove");
     removeButton.setAttribute("aria-label", `Remove ${label} from playlist`);
+    removeButton.title = "Remove";
     removeButton.addEventListener("click", () => removeEntryRaw(entry.raw));
     li.append(removeButton);
 
+    const searchTerm = videoSearchTerms.get(entry.videoId) || entry.raw;
     const searchButton = document.createElement("button");
     searchButton.type = "button";
     searchButton.className = "button secondary entry-search-button";
-    searchButton.textContent = "Search";
-    searchButton.setAttribute("aria-label", `Search ${entry.raw} in Invidious`);
-    searchButton.addEventListener("click", () => openEntrySearch(entry.raw));
+    setButtonContent(searchButton, "search", "Search");
+    searchButton.setAttribute("aria-label", `Search ${searchTerm} in Invidious`);
+    searchButton.title = "Search";
+    searchButton.addEventListener("click", () => openEntrySearch(searchTerm));
     li.append(searchButton);
 
     const isPlaying = inlinePlayback.videoId === entry.videoId;
     const playButton = document.createElement("button");
     playButton.type = "button";
     playButton.className = "button primary entry-play-button";
-    playButton.textContent = isPlaying ? "Stop" : "Play";
+    setButtonContent(playButton, isPlaying ? "stop" : "play", isPlaying ? "Stop" : "Play");
     playButton.setAttribute("aria-label", `${isPlaying ? "Stop" : "Play"} ${label}`);
+    playButton.title = isPlaying ? "Stop" : "Play";
     playButton.addEventListener("click", () => playEntryVideo(entry.videoId));
     li.append(playButton);
     entryList.append(li);
@@ -695,8 +729,9 @@ function renderResults() {
       const closeButton = document.createElement("button");
       closeButton.type = "button";
       closeButton.className = "tab-close-button";
-      closeButton.textContent = "×";
+      setButtonContent(closeButton, "close", "Close");
       closeButton.setAttribute("aria-label", `Close ${tab.query} tab`);
+      closeButton.title = "Close tab";
       closeButton.addEventListener("click", (event) => {
         event.stopPropagation();
         closeResultTab(tab.query);
@@ -779,13 +814,19 @@ function renderResults() {
     const li = document.createElement("li");
     li.className = "video-result";
 
+    const row = document.createElement("div");
+    row.className = "result-row";
+
     const button = document.createElement("button");
     button.type = "button";
     button.className = "result-button";
     button.dataset.videoId = result.videoId;
     const isCurrent = embeddedState.currentVideo?.videoId === result.videoId;
     button.setAttribute("aria-pressed", String(isCurrent));
-    if (isCurrent) button.classList.add("is-current");
+    if (isCurrent) {
+      button.classList.add("is-current");
+      li.classList.add("is-current");
+    }
 
     if (result.thumbnail) {
       const img = document.createElement("img");
@@ -819,14 +860,15 @@ function renderResults() {
     button.append(text);
 
     button.addEventListener("click", () => selectVideo(result));
-    li.append(button);
+    row.append(button);
 
-    // Add "+" button to add directly to playlist
+    // Add "+" button integrated into the result row
     const addButton = document.createElement("button");
     addButton.type = "button";
     addButton.className = "result-add-button";
-    addButton.textContent = "+";
+    setButtonContent(addButton, "add", "Add");
     addButton.setAttribute("aria-label", `Add ${result.videoId} to playlist`);
+    addButton.title = "Add to playlist";
     const isAlreadyInPlaylist = embeddedState.embeddedIds?.includes(result.videoId) ||
       (draft && draft.entries.some((entry) => entry.videoId === result.videoId));
     addButton.disabled = isAlreadyInPlaylist;
@@ -834,7 +876,8 @@ function renderResults() {
       e.stopPropagation();
       addVideoToPlaylist(result, activeTab ? activeTab.query : null);
     });
-    li.append(addButton);
+    row.append(addButton);
+    li.append(row);
     if (isCurrent) li.append(renderInlinePlayer(result));
 
     resultsList.append(li);
@@ -1008,16 +1051,20 @@ function syncTermsFromEntries() {
 async function runTermSearches(terms) {
   const generation = ++termSearchGeneration;
   cancelResultsRequest();
-  embeddedState.browseMode = "search";
 
   if (terms.length === 0) {
     embeddedState.searchTabs = [];
     embeddedState.activeTabIndex = -1;
-    embeddedState.resultsStatus = "idle";
-    embeddedState.resultsError = null;
+    if (embeddedState.browseMode !== "trending") {
+      embeddedState.browseMode = "search";
+      embeddedState.resultsStatus = "idle";
+      embeddedState.resultsError = null;
+    }
     renderResults();
     return;
   }
+
+  embeddedState.browseMode = "search";
 
   embeddedState.searchTabs = terms.map((query) => ({
     query,
@@ -1130,9 +1177,27 @@ function addVideoToPlaylist(video, tabQuery = null) {
   if (typeof video.title === "string" && video.title.trim()) {
     videoTitles.set(video.videoId, video.title.trim());
   }
+  if (tabQuery) {
+    videoSearchTerms.set(video.videoId, tabQuery);
+  }
 
-  const currentText = playlistState.entriesText.trimEnd();
-  playlistState.entriesText = currentText ? `${currentText}\n${watchUrl}` : watchUrl;
+  const termToReplace = typeof tabQuery === "string" ? tabQuery.trim() : "";
+  const currentLines = playlistState.entriesText.split(/\r?\n/);
+  let replaced = false;
+  if (termToReplace) {
+    const nextLines = currentLines.map((line) => {
+      if (!replaced && line.trim() === termToReplace) {
+        replaced = true;
+        return watchUrl;
+      }
+      return line;
+    });
+    if (replaced) playlistState.entriesText = nextLines.join("\n");
+  }
+  if (!replaced) {
+    const currentText = playlistState.entriesText.trimEnd();
+    playlistState.entriesText = currentText ? `${currentText}\n${watchUrl}` : watchUrl;
+  }
   if (!playlistState.embeddedIds.includes(video.videoId)) {
     playlistState.embeddedIds.push(video.videoId);
   }

@@ -9,7 +9,7 @@
   "form": {
     "titleLabel": "Título de la lista de reproducción",
     "entriesLabel": "Enlaces o IDs de vídeos de YouTube",
-    "entriesHelp": "Introduce un enlace de YouTube, ID de vídeo o término de búsqueda de Invidious por línea, o separa entradas con comas. Admite enlaces watch, youtu.be, Shorts, incorporados y en directo, además de IDs de 11 caracteres. Las líneas no reconocidas se buscan automáticamente en Invidious.",
+    "entriesHelp": "Ingresa un enlace de YouTube, ID de video o término de búsqueda de Invidious por línea. Admite enlaces watch de youtube.com, enlaces cortos youtu.be, Shorts, embed, en vivo e IDs de video simples de 11 caracteres. Las líneas no reconocidas se buscan automáticamente en Invidious.",
     "clear": "Borrar lista de reproducción"
   },
   "summary": {
@@ -37,7 +37,7 @@
     "resultsHeading": "Resultados",
     "retryResults": "Reintentar búsqueda",
     "resultsStatus": "Busca vídeos o explora las tendencias usando la instancia seleccionada.",
-    "disclaimer": "Las instancias públicas de Invidious son servicios de terceros independientes y pueden no estar disponibles o bloquear la reproducción insertada. Elige otra instancia o abre el vídeo en YouTube si la reproducción falla."
+    "disclaimer": "Las instancias públicas de Invidious son servicios de terceros independientes y pueden no estar disponibles o bloquear la reproducción integrada. Los videos se reproducen en un marco integrado y pueden no cargar; elige otra instancia o abre el video en YouTube si la reproducción falla."
   },
   "share": {
     "button": "Compartir",

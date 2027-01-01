@@ -9,7 +9,7 @@
   "form": {
     "titleLabel": "Playlist title",
     "entriesLabel": "YouTube links or video IDs",
-    "entriesHelp": "Enter one YouTube link, video ID, or Invidious search term per line, or separate entries with commas. Supports youtube.com watch links, youtu.be short links, Shorts, embed, live, and bare 11-character video IDs. Unrecognized lines are searched automatically in Invidious.",
+    "entriesHelp": "Enter one YouTube link, video ID, or Invidious search term per line. Supports youtube.com watch links, youtu.be short links, Shorts, embed, live, and bare 11-character video IDs. Unrecognized lines are searched automatically in Invidious.",
     "clear": "Clear playlist"
   },
   "summary": {
@@ -37,7 +37,7 @@
     "resultsHeading": "Results",
     "retryResults": "Retry search",
     "resultsStatus": "Search for videos or browse trending using the selected Invidious instance.",
-    "disclaimer": "Public Invidious instances are independent third-party services and may be unavailable or block embedded playback. Choose another instance or open the video on YouTube if playback fails."
+    "disclaimer": "Public Invidious instances are independent third-party services and may be unavailable or block embedded playback. Videos play in an embedded frame and may fail to load; choose another instance or open the video on YouTube if playback fails."
   },
   "share": {
     "button": "Share",

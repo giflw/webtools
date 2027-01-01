@@ -30,12 +30,12 @@ scripts:
         <div id="entry-player-wrap" class="entry-player-wrap" hidden>
           <iframe id="entry-player" title="Playlist entry player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
         </div>
-        <p id="playlist-entries-help" class="field-help">Enter one YouTube link, video ID, or Invidious search term per line, or separate entries with commas. Supports youtube.com watch links, youtu.be short links, Shorts, embed, live, and bare 11-character video IDs. Unrecognized lines are searched automatically in Invidious.</p>
+        <p id="playlist-entries-help" class="field-help">Enter one YouTube link, video ID, or Invidious search term per line. Supports youtube.com watch links, youtu.be short links, Shorts, embed, live, and bare 11-character video IDs. Unrecognized lines are searched automatically in Invidious.</p>
         <p id="playlist-count" class="playlist-count" role="status" aria-live="polite" aria-atomic="true">Playlist size: 0 videos</p>
         <p id="playlist-entries-error" class="field-error" hidden></p>
       </div>
       <div class="form-actions">
-        <button type="button" class="button secondary" id="clear-playlist" data-i18n="form.clear">Clear playlist</button>
+        <button type="button" class="has-icon button secondary" id="clear-playlist" data-i18n="form.clear"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10l-1 9H4L3 4Z"/><path d="M6 4V2h4v2M2 4h12"/></svg></span><span class="button-label">Clear playlist</span></button>
       </div>
     </form>
 
@@ -59,24 +59,24 @@ scripts:
         <input id="playlist-url" type="text" readonly>
       </div>
       <div class="form-actions">
-        <button type="button" class="button primary" id="copy-playlist" data-i18n="result.copy">Copy playlist link</button>
-        <a id="open-playlist" class="button secondary" target="_blank" rel="noopener noreferrer" hidden data-i18n="result.open">Open on YouTube</a>
+        <button type="button" class="has-icon button primary" id="copy-playlist" data-i18n="result.copy"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M11 5V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v8h2"/></svg></span><span class="button-label">Copy playlist link</span></button>
+        <a id="open-playlist" class="has-icon button secondary" target="_blank" rel="noopener noreferrer" hidden data-i18n="result.open"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9"/></svg></span><span class="button-label">Open on YouTube</span></a>
       </div>
     </div>
     <div id="message" class="message" hidden>
       <p id="message-help" class="field-help" data-i18n="message.help">The message lists each video title on its own line, followed by a blank line and the generated playlist link.</p>
       <pre id="message-text" class="message-text"></pre>
       <div class="form-actions">
-        <button type="button" class="button primary" id="copy-message" data-i18n="message.copy">Copy message</button>
-      </div>
-    </div>
-    <div id="share-control" class="share-control" hidden>
-      <button type="button" class="button secondary" id="share-button" aria-expanded="false" aria-controls="share-menu" data-i18n="share.button">Share</button>
-      <div id="share-menu" class="share-menu" hidden role="group" aria-label="Share options" data-i18n-aria-label="share.optionsLabel">
-        <button type="button" id="share-copy" data-i18n="share.copy">Copy</button>
-        <a id="share-whatsapp" target="_blank" rel="noopener noreferrer" data-i18n="share.whatsapp">WhatsApp</a>
-        <a id="share-telegram" target="_blank" rel="noopener noreferrer" data-i18n="share.telegram">Telegram</a>
-        <a id="share-email" data-i18n="share.email">Email</a>
+        <button type="button" class="has-icon button primary" id="copy-message" data-i18n="message.copy"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M11 5V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v8h2"/></svg></span><span class="button-label">Copy message</span></button>
+        <div id="share-control" class="share-control" hidden>
+          <button type="button" class="has-icon button secondary" id="share-button" aria-expanded="false" aria-controls="share-menu" data-i18n="share.button"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4" cy="8" r="1.5"/><circle cx="12" cy="4" r="1.5"/><circle cx="12" cy="12" r="1.5"/><path d="m5.3 7.3 5.4-2.6m-5.4 4 5.4 2.6"/></svg></span><span class="button-label">Share</span></button>
+          <div id="share-menu" class="share-menu" hidden role="group" aria-label="Share options" data-i18n-aria-label="share.optionsLabel">
+            <button type="button" id="share-copy" data-i18n="share.copy" class="has-icon"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M11 5V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v8h2"/></svg></span><span class="button-label">Copy</span></button>
+            <a id="share-whatsapp" target="_blank" rel="noopener noreferrer" data-i18n="share.whatsapp" class="has-icon"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2a5.5 5.5 0 0 0-4.7 8.4L2.5 13l2.7-.7A5.5 5.5 0 1 0 8 2Z"/><path d="M6.2 5.8c.2-.4.4-.4.6-.4h.5c.1 0 .3 0 .4.3l.7 1.7c.1.2.1.4 0 .6l-.3.4c-.1.1-.2.3-.1.5.2.4.8 1.1 1.8 1.5.2.1.4 0 .5-.1l.5-.6c.1-.2.3-.2.5-.1l1.6.8c.2.1.3.2.3.4 0 .2 0 .7-.3 1.1-.3.4-.8.7-1.5.7-.7 0-1.8-.2-3.1-1.4-1.3-1.2-2.1-2.8-2.2-3.2-.1-.5-.1-1.3.1-1.8Z"/></svg></span><span class="button-label">WhatsApp</span></a>
+            <a id="share-telegram" target="_blank" rel="noopener noreferrer" data-i18n="share.telegram" class="has-icon"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2 1.5 7.2 6 8.8 7.5 13l2.2-2.2 3.3 2.2L14 2Z"/><path d="m6 8.8 6-4.8-4.3 5.5"/></svg></span><span class="button-label">Telegram</span></a>
+            <a id="share-email" data-i18n="share.email" class="has-icon"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3.5" width="12" height="9" rx="1"/><path d="m2 4 6 5 6-5"/></svg></span><span class="button-label">Email</span></a>
+          </div>
+        </div>
       </div>
     </div>
     <p id="playlist-status" class="status-message" role="status" aria-live="polite"></p>
@@ -101,7 +101,7 @@ scripts:
         <p id="instances-status" class="status-message" role="status" aria-live="polite"></p>
         <div id="instances-error" class="error-message" role="alert" hidden>
           <p id="instances-error-text"></p>
-          <button type="button" class="button secondary" id="retry-instances" data-i18n="embedded.retryInstances">Retry loading instances</button>
+          <button type="button" class="has-icon button secondary" id="retry-instances" data-i18n="embedded.retryInstances"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 3v2.5h2.5"/></svg></span><span class="button-label">Retry loading instances</span></button>
         </div>
       </div>
 
@@ -109,22 +109,29 @@ scripts:
       <div id="playlist-notification" class="notification" role="alert" aria-live="polite" hidden></div>
 
       <div class="form-actions">
-        <button type="button" class="button secondary" id="trending-button" disabled data-i18n="embedded.trending">Browse trending</button>
+        <button type="button" class="has-icon button secondary" id="trending-button" disabled data-i18n="embedded.trending"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13h10M8 12V3m0 0L4.5 6.5M8 3l3.5 3.5"/></svg></span><span class="button-label">Browse trending</span></button>
       </div>
 
       <div class="embedded-browser">
         <div class="embedded-results">
           <div class="results-header">
             <h3 data-i18n="embedded.resultsHeading">Results</h3>
-            <button type="button" class="button secondary" id="retry-results" hidden data-i18n="embedded.retryResults">Retry search</button>
+            <button type="button" class="has-icon button secondary" id="retry-results" hidden data-i18n="embedded.retryResults"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 3v2.5h2.5"/></svg></span><span class="button-label">Retry search</span></button>
           </div>
           <p id="results-status" class="status-message" role="status" aria-live="polite" data-i18n="embedded.resultsStatus">Search for videos or browse trending using the selected Invidious instance.</p>
-          <button type="button" id="auto-close-toggle" class="chip-toggle" aria-pressed="true" data-i18n="tabs.autoClose">Auto-close tab on add</button>
+          <button type="button" id="auto-close-toggle" class="chip-toggle" role="switch" aria-checked="true">
+            <span class="chip-toggle-label" data-i18n="tabs.autoClose">Auto-close tab on add</span>
+            <span class="chip-toggle-track" aria-hidden="true">
+              <span class="chip-toggle-state chip-toggle-state-off">Off</span>
+              <span class="chip-toggle-thumb"></span>
+              <span class="chip-toggle-state chip-toggle-state-on">On</span>
+            </span>
+          </button>
           <ul id="video-results" class="video-results" aria-label="Video results" aria-busy="false"></ul>
         </div>
 
       </div>
-      <p class="invidious-disclaimer" role="note" data-i18n="embedded.disclaimer">Public Invidious instances are independent third-party services and may be unavailable or block embedded playback. Choose another instance or open the video on YouTube if playback fails.</p>
+      <p class="invidious-disclaimer" role="note" data-i18n="embedded.disclaimer">Public Invidious instances are independent third-party services and may be unavailable or block embedded playback. Videos play in an embedded frame and may fail to load; choose another instance or open the video on YouTube if playback fails.</p>
     </div>
   </section>
 </div>
