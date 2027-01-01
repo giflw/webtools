@@ -56,7 +56,9 @@ test("catalog navigation opens the dedicated tool page with the shared theme and
       font: getComputedStyle(document.body).fontFamily,
     };
   });
-  expect(toolStyles).toEqual(htmlStyles);
+  expect(toolStyles.font).toEqual(htmlStyles.font);
+  expect(toolStyles.accent).not.toEqual(htmlStyles.accent);
+  expect(toolStyles.background).not.toEqual(htmlStyles.background);
 
   await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Catalog" }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -106,9 +108,43 @@ test("home and tool pages do not scroll horizontally from 360px through 1920px",
   }
 });
 
+test("home page uses a black-and-white palette while tool pages keep the standard light theme", async ({ page }) => {
+  await page.goto("/");
+  const homeColors = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    return [
+      "--color-background",
+      "--color-surface",
+      "--color-text",
+      "--color-muted",
+      "--color-border",
+      "--color-accent",
+      "--color-accent-text",
+    ].map((name) => root.getPropertyValue(name).trim());
+  });
+
+  for (const color of homeColors) {
+    const match = color.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+    expect(match, `expected a grayscale hex color, got ${color}`).not.toBeNull();
+    expect(match[1].toLowerCase()).toBe(match[2].toLowerCase());
+    expect(match[2].toLowerCase()).toBe(match[3].toLowerCase());
+  }
+
+  await page.goto("/tools/playlist-builder/");
+  const toolColors = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    return {
+      accent: root.getPropertyValue("--color-accent").trim(),
+      background: root.getPropertyValue("--color-background").trim(),
+    };
+  });
+  expect(toolColors.accent).toBe("#cc0000");
+  expect(toolColors.background).toBe("#f5f7fa");
+});
+
 test("theme follows the system dark mode", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
+  await page.goto("/tools/playlist-builder/");
 
   const theme = await page.evaluate(() => {
     const root = getComputedStyle(document.documentElement);
@@ -122,4 +158,24 @@ test("theme follows the system dark mode", async ({ page }) => {
   expect(theme.background).toBe("rgb(13, 17, 23)");
   expect(theme.accent).toBe("#cc0000");
   expect(theme.text).toBe("#e6edf3");
+});
+
+test("home page monochrome palette follows the system dark mode in grayscale", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+
+  const theme = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    return {
+      background: root.getPropertyValue("--color-background").trim(),
+      accent: root.getPropertyValue("--color-accent").trim(),
+      text: root.getPropertyValue("--color-text").trim(),
+      surface: root.getPropertyValue("--color-surface").trim(),
+    };
+  });
+
+  expect(theme.background).toBe("#000000");
+  expect(theme.accent).toBe("#ffffff");
+  expect(theme.text).toBe("#ffffff");
+  expect(theme.surface).toBe("#1a1a1a");
 });

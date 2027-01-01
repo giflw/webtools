@@ -1,0 +1,49 @@
+---
+layout: layouts/base.njk
+title: Source View
+description: Inspect a target URL's raw HTML and list its external CSS and JavaScript resources without executing scripts.
+styles:
+  - /assets/css/source-view.css
+scripts:
+  - /assets/js/lib/source-view.js
+---
+
+<div class="page-heading">
+  <h1>Source View</h1>
+  <p class="lead">Enter a target URL to see the page's raw HTML and list its external CSS and JavaScript resources. No script is executed and the page is not rendered.</p>
+</div>
+
+<div class="tool-layout">
+  <section class="panel" aria-labelledby="source-form-heading">
+    <h2 id="source-form-heading">Source view form</h2>
+    <form id="source-view-form" novalidate>
+      <div class="field">
+        <label for="source-target-url">Target URL</label>
+        <input id="source-target-url" name="targetUrl" type="url" autocomplete="off" inputmode="url" aria-describedby="source-target-url-help source-target-url-error" aria-invalid="false">
+        <p id="source-target-url-help" class="field-help">Any http(s) URL.</p>
+        <p id="source-target-url-error" class="field-error" hidden></p>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="button primary" id="source-request">Request source</button>
+        <button type="button" class="button secondary" id="source-clear">Clear</button>
+      </div>
+    </form>
+    <p id="source-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel result-panel" id="source-result" hidden>
+    <h2 id="source-result-heading">Source</h2>
+    <div class="field">
+      <label for="source-html">Raw HTML</label>
+      <pre id="source-html"></pre>
+    </div>
+    <div class="field">
+      <h3>External CSS resources</h3>
+      <ul id="source-css-resources"></ul>
+    </div>
+    <div class="field">
+      <h3>External JavaScript resources</h3>
+      <ul id="source-js-resources"></ul>
+    </div>
+  </section>
+</div>

@@ -5,5 +5,12 @@
     "description": "Turn a list of YouTube links or video IDs into one shareable playlist link, and discover more videos without leaving the page.",
     "url": "/tools/playlist-builder/",
     "status": "available"
+  },
+  {
+    "id": "source-view",
+    "name": "Source View",
+    "description": "Inspect a target URL's raw HTML and list its external CSS and JavaScript resources without executing scripts.",
+    "url": "/tools/source-view/",
+    "status": "available"
   }
 ]
