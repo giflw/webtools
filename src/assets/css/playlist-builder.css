@@ -194,23 +194,6 @@
   overflow-wrap: anywhere;
 }
 
-.result-panel:focus {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
-.playlist-preview {
-  margin-top: 0.75rem;
-}
-
-.playlist-preview iframe {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
-  background: #0b1220;
-}
-
 .message {
   margin-top: 1rem;
 }
@@ -313,10 +296,6 @@
 .tab-panel h4 {
   margin: 0 0 0.45rem;
   font-size: 0.95rem;
-}
-
-.embedded-wrapper {
-  margin-top: 1.25rem;
 }
 
 .embedded-header {
@@ -577,7 +556,6 @@
     padding: 1rem;
   }
 
-  .embedded-header .button,
   .form-actions .button {
     flex: 1 1 auto;
   }
@@ -592,7 +570,6 @@
     box-shadow: 0 4px 12px rgb(0 0 0 / 0.5);
   }
 
-  .playlist-preview iframe,
   .player-frame-wrap {
     background: #0d1117;
   }

@@ -263,12 +263,8 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   await expect(playlistUrl).toHaveValue(initialUrl);
   await expect(page.locator("#playlist-count")).toHaveText("Playlist size: 1 video");
 
-  const toggle = page.getByRole("button", { name: "Browse YouTube (Invidious)" });
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator("#embedded-panel")).toBeVisible();
-  await expect(page.locator("#instances-status")).toHaveText("Loading Invidious instances…");
+  await expect(page.locator("#embedded-panel")).toBeVisible();
 
   const host = page.getByLabel("Invidious instance");
   await expect(host).toBeEnabled();
@@ -368,9 +364,6 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   await expect(currentLabel).toContainText("Beta Result Video");
   await expect(openCurrent).toHaveAttribute("href", `https://www.youtube.com/watch?v=${VIDEO_A}`);
 
-  await toggle.click();
-  await expect(page.locator("#embedded-panel")).toBeHidden();
-  await toggle.click();
   await expect(page.locator("#embedded-panel")).toBeVisible();
   await expect(host).toHaveValue(BETA_URI);
   await expect(searchInput).toHaveValue("lofi");
@@ -398,8 +391,6 @@ test("embedded mode handles empty query, empty results, errors with retry, and n
   await page.goto("/tools/playlist-builder/");
 
   const entries = page.getByLabel("YouTube links or video IDs");
-  const toggle = page.getByRole("button", { name: "Browse YouTube (Invidious)" });
-  await toggle.click();
 
   const host = page.getByLabel("Invidious instance");
   await expect(host).toBeEnabled();
@@ -453,7 +444,6 @@ test("instance list failure shows retry and keeps the manual playlist form usabl
     `https://www.youtube.com/watch_videos?video_ids=${VIDEO_A}&title=Still%20Works`,
   );
 
-  await page.getByRole("button", { name: "Browse YouTube (Invidious)" }).click();
 
   const instancesError = page.locator("#instances-error");
   await expect(instancesError).toBeVisible();
@@ -487,7 +477,6 @@ test("hanging Invidious search times out within five seconds with retry and keep
   const alpha = await mockAlpha(page, { holdSearch: true });
 
   await page.goto("/tools/playlist-builder/");
-  await page.getByRole("button", { name: "Browse YouTube (Invidious)" }).click();
 
   const host = page.getByLabel("Invidious instance");
   await expect(host).toBeEnabled();
@@ -524,7 +513,6 @@ test("embedded trending shows loading and error retry states", async ({ page }) 
   });
 
   await page.goto("/tools/playlist-builder/");
-  await page.getByRole("button", { name: "Browse YouTube (Invidious)" }).click();
   await expect(page.getByLabel("Invidious instance")).toBeEnabled();
 
   const results = page.getByRole("list", { name: "Video results" });
@@ -553,7 +541,6 @@ test("embedded trending shows an empty state when the instance returns no videos
   await mockAlpha(page, { trendingDelayMs: 100, trendingEmpty: true });
 
   await page.goto("/tools/playlist-builder/");
-  await page.getByRole("button", { name: "Browse YouTube (Invidious)" }).click();
   await expect(page.getByLabel("Invidious instance")).toBeEnabled();
 
   const results = page.getByRole("list", { name: "Video results" });
@@ -572,7 +559,6 @@ test("empty official instances list shows no fabricated hosts and retry recovers
   const instances = await mockInstances(page, { emptyFirst: true });
 
   await page.goto("/tools/playlist-builder/");
-  await page.getByRole("button", { name: "Browse YouTube (Invidious)" }).click();
 
   const host = page.getByLabel("Invidious instance");
   const instancesError = page.locator("#instances-error");
@@ -598,7 +584,6 @@ test("switching hosts cancels an in-flight search and ignores the stale response
   page.on("requestfailed", (request) => failedRequests.push(request.url()));
 
   await page.goto("/tools/playlist-builder/");
-  await page.getByRole("button", { name: "Browse YouTube (Invidious)" }).click();
 
   const host = page.getByLabel("Invidious instance");
   await expect(host).toBeEnabled();
@@ -632,7 +617,6 @@ test("embedded player timeout shows fallback guidance and the YouTube link", asy
   const alpha = await mockAlpha(page, { holdEmbed: true });
 
   await page.goto("/tools/playlist-builder/");
-  await page.getByRole("button", { name: "Browse YouTube (Invidious)" }).click();
   await expect(page.getByLabel("Invidious instance")).toBeEnabled();
 
   await page.getByLabel("Search videos").fill("lofi");
@@ -664,7 +648,6 @@ test("embedded player errors show fallback guidance without breaking the manual 
   await mockAlpha(page);
 
   await page.goto("/tools/playlist-builder/");
-  await page.getByRole("button", { name: "Browse YouTube (Invidious)" }).click();
   await expect(page.getByLabel("Invidious instance")).toBeEnabled();
 
   await page.getByLabel("Search videos").fill("lofi");
@@ -700,7 +683,6 @@ test("result list add button adds a video to the playlist and notifies", async (
   await mockAlpha(page);
 
   await page.goto("/tools/playlist-builder/");
-  await page.getByRole("button", { name: "Browse YouTube (Invidious)" }).click();
   await expect(page.getByLabel("Invidious instance")).toBeEnabled();
 
   const searchInput = page.getByLabel("Search videos");
@@ -727,7 +709,6 @@ test("multiple search terms create tabs named by each term", async ({ page }) =>
   await mockAlpha(page);
 
   await page.goto("/tools/playlist-builder/");
-  await page.getByRole("button", { name: "Browse YouTube (Invidious)" }).click();
   await expect(page.getByLabel("Invidious instance")).toBeEnabled();
 
   const searchInput = page.getByLabel("Search videos");
@@ -745,4 +726,60 @@ test("multiple search terms create tabs named by each term", async ({ page }) =>
   await expect(results.getByRole("button", { name: /Alpha Lofi One/ })).toBeVisible();
   await tabBoom.click();
   await expect(results.getByRole("button", { name: /Recovered Video/ })).toBeVisible();
+});
+
+test("Invidious loads automatically on page open with no browse toggle", async ({ page }) => {
+  const instances = await mockInstances(page);
+  await mockAlpha(page);
+
+  await page.goto("/tools/playlist-builder/");
+
+  await expect(page.getByRole("button", { name: "Browse YouTube (Invidious)" })).toHaveCount(0);
+  await expect(page.locator("#embedded-toggle")).toHaveCount(0);
+  await expect(page.locator("#embedded-panel")).toBeVisible();
+  await expect(page.locator("#instances-status")).toContainText("Loaded 3 public instances");
+  await expect(page.getByLabel("Invidious instance")).toHaveValue(ALPHA_URI);
+  expect(instances.getCalls()).toBe(1);
+});
+
+test("unrecognized lines are searched as individual Invidious terms with manual result addition", async ({ page }) => {
+  const instances = await mockInstances(page);
+  await mockAlpha(page);
+  await mockBeta(page);
+
+  await page.goto("/tools/playlist-builder/");
+
+  const title = page.getByLabel("Playlist title");
+  const entries = page.getByLabel("YouTube links or video IDs");
+  const playlistUrl = page.getByLabel("Generated playlist link");
+  await title.fill("Discovery Mix");
+  await entries.fill([VIDEO_B, "lofi", "chill"].join("\n"));
+
+  const expectedInitialUrl = `https://www.youtube.com/watch_videos?video_ids=${VIDEO_B}&title=Discovery%20Mix`;
+  await expect(playlistUrl).toHaveValue(expectedInitialUrl);
+
+  const tablist = page.getByRole("tablist", { name: "Search result tabs" });
+  await expect(tablist.getByRole("tab", { name: "lofi" })).toBeVisible({ timeout: 5000 });
+  await expect(tablist.getByRole("tab", { name: "chill" })).toBeVisible({ timeout: 5000 });
+  await expect(tablist.getByRole("tab")).toHaveCount(3); // All + 2 terms
+
+  // No video is added automatically
+  await expect(playlistUrl).toHaveValue(expectedInitialUrl);
+  await expect(page.locator("#playlist-count")).toHaveText("Playlist size: 1 video");
+
+  await tablist.getByRole("tab", { name: "lofi" }).click();
+  const results = page.getByRole("list", { name: "Video results" });
+  const alphaResult = results.getByRole("button", { name: /Alpha Lofi One/ });
+  await expect(alphaResult).toBeVisible();
+  await alphaResult.click();
+  await page.getByRole("button", { name: "Add current video to playlist" }).click();
+  await expect(page.locator("#playlist-count")).toHaveText("Playlist size: 2 videos");
+  await expect(playlistUrl).toHaveValue(
+    `https://www.youtube.com/watch_videos?video_ids=${VIDEO_B},${VIDEO_A}&title=Discovery%20Mix`,
+  );
+
+  // Removing an unrecognized line removes its search term tab
+  await entries.fill([VIDEO_B, "lofi"].join("\n"));
+  await expect(tablist.getByRole("tab", { name: "chill" })).toHaveCount(0, { timeout: 5000 });
+  await expect(tablist.getByRole("tab")).toHaveCount(2);
 });

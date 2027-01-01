@@ -23,9 +23,10 @@ test("playlist form shows labelled controls, help text, and neutral initial stat
   await expect(entries).toHaveAttribute("aria-invalid", "false");
   await expect(page.locator("#playlist-title-error")).toBeHidden();
   await expect(page.locator("#playlist-entries-error")).toBeHidden();
-  await expect(page.locator("#playlist-entries-help")).toContainText(/one YouTube link or video ID per line/i);
+  await expect(page.locator("#playlist-entries-help")).toContainText(/YouTube link.*per line/i);
   await expect(page.locator("#playlist-entries-help")).toContainText(/commas/i);
   await expect(page.locator("#playlist-entries-help")).toContainText(/Shorts/i);
+  await expect(page.locator("#playlist-entries-help")).toContainText(/Invidious/i);
   const playlistCount = page.locator("#playlist-count");
   await expect(playlistCount).toHaveText("Playlist size: 0 videos");
   await expect(playlistCount).toHaveAttribute("role", "status");
@@ -39,6 +40,15 @@ test("playlist form shows labelled controls, help text, and neutral initial stat
   await expect(duplicateSummary).toHaveAttribute("aria-live", "polite");
   await expect(duplicateSummary).toHaveAttribute("aria-atomic", "true");
 
+  await expect(page.getByRole("button", { name: "Generate playlist" })).toHaveCount(0);
+  await expect(page.locator("#playlist-result")).toHaveCount(0);
+  await expect(page.locator("#playlist-preview")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Open playlist in iframe" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Browse YouTube (Invidious)" })).toHaveCount(0);
+  await expect(page.locator("#embedded-toggle")).toHaveCount(0);
+  await expect(page.locator("#embedded-panel")).toBeVisible();
+
+  // Generated link and message now live inside "Build your playlist"
   await expect(page.locator("#result-guidance")).toHaveText(
     "Enter a title and at least one video to generate a playlist link.",
   );
@@ -50,7 +60,7 @@ test("playlist form shows labelled controls, help text, and neutral initial stat
   await expect(page.locator("#playlist-errors")).toBeHidden();
 });
 
-test("manual form builds one playlist link live, reports invalid and duplicate entries, and supports copy/open", async ({
+test("playlist form builds one playlist link live, reports invalid and duplicate entries, and supports copy/open", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -64,6 +74,9 @@ test("manual form builds one playlist link live, reports invalid and duplicate e
       },
     });
   });
+
+  await page.route("https://api.invidious.io/instances.json?sort_by=type,users", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
 
   await page.goto("/tools/playlist-builder/");
 
@@ -99,10 +112,6 @@ test("manual form builds one playlist link live, reports invalid and duplicate e
   await expect(duplicateSummary.locator("li")).toHaveCount(2);
   await expect(duplicateSummary).toContainText(`https://www.youtube.com/shorts/${ID_A}`);
 
-  await page.getByRole("button", { name: "Generate playlist" }).click();
-  await expect(page.locator("#playlist-result")).toBeFocused();
-  await expect(playlistUrl).toHaveValue(expectedUrl);
-
   const copyButton = page.getByRole("button", { name: "Copy playlist link" });
   await copyButton.click();
   await expect(page.locator("#playlist-status")).toHaveText("Playlist link copied.");
@@ -114,32 +123,26 @@ test("manual form builds one playlist link live, reports invalid and duplicate e
   await expect(openLink).toHaveAttribute("target", "_blank");
   expect(await openLink.getAttribute("rel")).toContain("noopener");
   expect(await openLink.getAttribute("rel")).toContain("noreferrer");
-
-  const openInIframe = page.getByRole("button", { name: "Open playlist in iframe" });
-  await expect(openInIframe).toBeVisible();
-  await openInIframe.click();
-  const preview = page.locator("#playlist-preview");
-  await expect(preview).toBeVisible();
-  await expect(page.locator("#playlist-preview-frame")).toHaveAttribute("src", expectedUrl);
 });
 
-test("manual form blocks missing title, no valid videos, and overlong links while preserving input", async ({
+test("playlist form blocks missing title, no valid videos, and overlong links live while preserving input", async ({
   page,
 }) => {
+  await page.route("https://api.invidious.io/instances.json?sort_by=type,users", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+
   await page.goto("/tools/playlist-builder/");
 
   const title = page.getByLabel("Playlist title");
   const entries = page.getByLabel("YouTube links or video IDs");
   const playlistUrl = page.getByLabel("Generated playlist link");
   const errors = page.locator("#playlist-errors");
-  const generate = page.getByRole("button", { name: "Generate playlist" });
 
   await title.fill("Valid Title");
   await entries.fill(ID_A);
   await expect(playlistUrl).toHaveValue(buildExpectedUrl([ID_A], "Valid Title"));
 
   await title.fill("   ");
-  await generate.click();
   await expect(errors).toBeVisible();
   await expect(errors).toHaveAttribute("role", "alert");
   await expect(errors).toContainText("Enter a playlist title.");
@@ -154,7 +157,6 @@ test("manual form blocks missing title, no valid videos, and overlong links whil
 
   await title.fill("Only Invalid");
   await entries.fill("not-a-video-link");
-  await generate.click();
   await expect(errors).toContainText("Add at least one valid YouTube link or video ID.");
   await expect(title).toHaveAttribute("aria-invalid", "false");
   await expect(page.locator("#playlist-title-error")).toBeHidden();
@@ -169,7 +171,6 @@ test("manual form blocks missing title, no valid videos, and overlong links whil
   const longTitle = "a".repeat(2100);
   await title.fill(longTitle);
   await entries.fill(ID_A);
-  await generate.click();
   await expect(errors).toContainText("The playlist link is too long. Remove some videos or shorten the title.");
   await expect(entries).toHaveAttribute("aria-invalid", "true");
   await expect(page.locator("#playlist-entries-error")).toContainText(
@@ -180,7 +181,10 @@ test("manual form blocks missing title, no valid videos, and overlong links whil
   await expect(entries).toHaveValue(ID_A);
 });
 
-test("manual form is keyboard operable and clear resets the draft", async ({ page }) => {
+test("playlist form is keyboard operable and clear resets the draft", async ({ page }) => {
+  await page.route("https://api.invidious.io/instances.json?sort_by=type,users", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+
   await page.goto("/tools/playlist-builder/");
 
   const title = page.getByLabel("Playlist title");
@@ -192,13 +196,9 @@ test("manual form is keyboard operable and clear resets the draft", async ({ pag
   await page.keyboard.press("Tab");
   await expect(entries).toBeFocused();
   await page.keyboard.type(ID_A);
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Generate playlist" })).toBeFocused();
-  await page.keyboard.press("Enter");
 
   await expect(playlistUrl).toHaveValue(buildExpectedUrl([ID_A], "Keyboard Mix"));
   await expect(page.locator("#playlist-count")).toHaveText("Playlist size: 1 video");
-  await expect(page.locator("#playlist-result")).toBeFocused();
 
   await page.getByRole("button", { name: "Clear playlist" }).click();
   await expect(title).toHaveValue("");
@@ -212,7 +212,7 @@ test("manual form is keyboard operable and clear resets the draft", async ({ pag
 
 const INSTANCES_URL = "https://api.invidious.io/instances.json?sort_by=type,users";
 
-test("message joins search terms line by line and appends the playlist link after a blank line, and Copy message copies it", async ({ page }) => {
+test("message joins unrecognized lines line by line and appends the playlist link after a blank line, and Copy message copies it", async ({ page }) => {
   await page.addInitScript(() => {
     window.__clipboardText = null;
     Object.defineProperty(navigator, "clipboard", {
@@ -230,15 +230,10 @@ test("message joins search terms line by line and appends the playlist link afte
 
   await page.goto("/tools/playlist-builder/");
 
-  await page.getByRole("button", { name: "Browse YouTube (Invidious)" }).click();
-  const searchInput = page.getByLabel("Search videos");
-  await expect(searchInput).toBeVisible();
-  await searchInput.fill("alpha\nbeta");
-
   const title = page.getByLabel("Playlist title");
   const entries = page.getByLabel("YouTube links or video IDs");
   await title.fill("Road Trip");
-  await entries.fill(ID_A);
+  await entries.fill(["alpha", "beta", ID_A].join("\n"));
 
   const expectedLink = buildExpectedUrl([ID_A], "Road Trip");
   const expectedMessage = `alpha\nbeta\n\n${expectedLink}`;
