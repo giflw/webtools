@@ -1,0 +1,52 @@
+{
+  "page": {
+    "title": "Construtor de Playlists do YouTube",
+    "lead": "Insira um título e uma lista de links ou IDs de vídeos do YouTube para criar um link de playlist compartilhável. Linhas que não são links do YouTube são pesquisadas automaticamente no Invidious para você descobrir e adicionar vídeos."
+  },
+  "build": {
+    "heading": "Monte sua playlist"
+  },
+  "form": {
+    "titleLabel": "Título da playlist",
+    "entriesLabel": "Links ou IDs de vídeos do YouTube",
+    "entriesHelp": "Insira um link do YouTube, ID de vídeo ou termo de pesquisa do Invidious por linha, ou separe entradas por vírgulas. Aceita links watch, youtu.be, Shorts, incorporados e ao vivo, além de IDs de 11 caracteres. Linhas não reconhecidas são pesquisadas automaticamente no Invidious.",
+    "clear": "Limpar playlist"
+  },
+  "summary": {
+    "errorsHeading": "Verifique sua playlist",
+    "invalidHeading": "Entradas inválidas (excluídas)",
+    "duplicateHeading": "Entradas duplicadas (ignoradas)"
+  },
+  "result": {
+    "guidance": "Insira um título e pelo menos um vídeo para gerar um link de playlist.",
+    "label": "Link da playlist gerada",
+    "copy": "Copiar link da playlist",
+    "open": "Abrir no YouTube"
+  },
+  "message": {
+    "help": "A mensagem é criada a partir dos termos de pesquisa não reconhecidos e do link da playlist gerada.",
+    "copy": "Copiar mensagem"
+  },
+  "embedded": {
+    "heading": "Descobrir com o Invidious",
+    "help": "Instâncias públicas do Invidious carregam automaticamente. Linhas não reconhecidas da playlist são pesquisadas aqui, um termo por linha; escolha um resultado para adicionar à playlist ou pesquise e navegue pelos vídeos em alta.",
+    "hostLabel": "Instância do Invidious",
+    "hostPlaceholder": "Carregando instâncias…",
+    "retryInstances": "Tentar carregar instâncias novamente",
+    "searchFormLabel": "Pesquisar vídeos no Invidious",
+    "searchLabel": "Pesquisar vídeos",
+    "searchPlaceholder": "Insira termos de pesquisa, um por linha",
+    "search": "Pesquisar",
+    "trending": "Ver vídeos em alta",
+    "resultsHeading": "Resultados",
+    "retryResults": "Tentar pesquisa novamente",
+    "resultsStatus": "Pesquise vídeos ou veja os vídeos em alta usando a instância selecionada.",
+    "playerTitle": "Reprodutor incorporado do Invidious",
+    "playerPlaceholder": "Selecione um vídeo nos resultados para reproduzi-lo aqui.",
+    "playerWarning": "Algumas instâncias públicas do Invidious bloqueiam incorporação ou reprodução. Se o reprodutor não carregar, escolha outra instância ou abra o vídeo no YouTube.",
+    "currentHeading": "Vídeo atual",
+    "currentNone": "Nenhum vídeo selecionado",
+    "addCurrent": "Adicionar vídeo atual à playlist",
+    "openCurrent": "Abrir vídeo atual no YouTube"
+  }
+}

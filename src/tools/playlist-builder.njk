@@ -2,6 +2,7 @@
 layout: layouts/base.njk
 title: YouTube Playlist Builder
 description: Build a shareable YouTube playlist link from a title and list of links or video IDs, and discover videos with Invidious.
+i18nScope: playlist-builder
 styles:
   - /assets/css/playlist-builder.css
 scripts:
@@ -9,60 +10,60 @@ scripts:
 ---
 
 <div class="page-heading">
-  <h1>YouTube Playlist Builder</h1>
-  <p class="lead">Enter a title and any list of YouTube links or video IDs to create one shareable playlist link. Lines that are not YouTube links are searched automatically in Invidious so you can discover and add videos.</p>
+  <h1 data-i18n="page.title">YouTube Playlist Builder</h1>
+  <p class="lead" data-i18n="page.lead">Enter a title and any list of YouTube links or video IDs to create one shareable playlist link. Lines that are not YouTube links are searched automatically in Invidious so you can discover and add videos.</p>
 </div>
 
 <div class="tool-layout">
   <section class="panel" aria-labelledby="manual-heading">
-    <h2 id="manual-heading">Build your playlist</h2>
+    <h2 id="manual-heading" data-i18n="build.heading">Build your playlist</h2>
     <form id="playlist-form" novalidate>
       <div class="field">
-        <label for="playlist-title">Playlist title</label>
+        <label for="playlist-title" data-i18n="form.titleLabel">Playlist title</label>
         <input id="playlist-title" name="title" type="text" autocomplete="off" aria-describedby="playlist-title-error" aria-invalid="false" required>
         <p id="playlist-title-error" class="field-error" hidden></p>
       </div>
       <div class="field">
-        <label for="playlist-entries">YouTube links or video IDs</label>
+        <label for="playlist-entries" data-i18n="form.entriesLabel">YouTube links or video IDs</label>
         <textarea id="playlist-entries" name="entries" rows="8" aria-describedby="playlist-entries-help playlist-entries-error" aria-invalid="false" placeholder="https://www.youtube.com/watch?v=..."></textarea>
         <p id="playlist-entries-help" class="field-help">Enter one YouTube link, video ID, or Invidious search term per line, or separate entries with commas. Supports youtube.com watch links, youtu.be short links, Shorts, embed, live, and bare 11-character video IDs. Unrecognized lines are searched automatically in Invidious.</p>
         <p id="playlist-count" class="playlist-count" role="status" aria-live="polite" aria-atomic="true">Playlist size: 0 videos</p>
         <p id="playlist-entries-error" class="field-error" hidden></p>
       </div>
       <div class="form-actions">
-        <button type="button" class="button secondary" id="clear-playlist">Clear playlist</button>
+        <button type="button" class="button secondary" id="clear-playlist" data-i18n="form.clear">Clear playlist</button>
       </div>
     </form>
 
     <div id="playlist-errors" class="error-summary" role="alert" aria-live="assertive" tabindex="-1" hidden>
-      <h3>Check your playlist</h3>
+      <h3 data-i18n="summary.errorsHeading">Check your playlist</h3>
       <ul id="playlist-errors-list"></ul>
     </div>
     <div id="invalid-entries" class="entry-summary warning-summary" role="status" aria-live="polite" aria-atomic="true" hidden>
-      <h3>Invalid entries (excluded)</h3>
+      <h3 data-i18n="summary.invalidHeading">Invalid entries (excluded)</h3>
       <ul id="invalid-entries-list"></ul>
     </div>
     <div id="duplicate-entries" class="entry-summary" role="status" aria-live="polite" aria-atomic="true" hidden>
-      <h3>Duplicate entries (ignored)</h3>
+      <h3 data-i18n="summary.duplicateHeading">Duplicate entries (ignored)</h3>
       <ul id="duplicate-entries-list"></ul>
     </div>
 
-    <p id="result-guidance">Enter a title and at least one video to generate a playlist link.</p>
+    <p id="result-guidance" data-i18n="result.guidance">Enter a title and at least one video to generate a playlist link.</p>
     <div id="result-content" hidden>
       <div class="field">
-        <label for="playlist-url">Generated playlist link</label>
+        <label for="playlist-url" data-i18n="result.label">Generated playlist link</label>
         <input id="playlist-url" type="text" readonly>
       </div>
       <div class="form-actions">
-        <button type="button" class="button primary" id="copy-playlist">Copy playlist link</button>
-        <a id="open-playlist" class="button secondary" target="_blank" rel="noopener noreferrer" hidden>Open on YouTube</a>
+        <button type="button" class="button primary" id="copy-playlist" data-i18n="result.copy">Copy playlist link</button>
+        <a id="open-playlist" class="button secondary" target="_blank" rel="noopener noreferrer" hidden data-i18n="result.open">Open on YouTube</a>
       </div>
     </div>
     <div id="message" class="message" hidden>
-      <p id="message-help" class="field-help">The message is built from the unrecognized search terms and the generated playlist link.</p>
+      <p id="message-help" class="field-help" data-i18n="message.help">The message is built from the unrecognized search terms and the generated playlist link.</p>
       <pre id="message-text" class="message-text"></pre>
       <div class="form-actions">
-        <button type="button" class="button primary" id="copy-message">Copy message</button>
+        <button type="button" class="button primary" id="copy-message" data-i18n="message.copy">Copy message</button>
       </div>
     </div>
     <p id="playlist-status" class="status-message" role="status" aria-live="polite"></p>
@@ -71,7 +72,7 @@ scripts:
   <section class="panel embedded-wrapper" aria-labelledby="embedded-heading">
     <div class="embedded-header">
       <div>
-        <h2 id="embedded-heading">Discover with Invidious</h2>
+        <h2 id="embedded-heading" data-i18n="embedded.heading">Discover with Invidious</h2>
         <p class="field-help">Public Invidious instances load automatically. Unrecognized lines from the playlist input are searched here, one term per line; pick a result to add it to your playlist, or search and browse trending videos.</p>
       </div>
     </div>
@@ -79,55 +80,55 @@ scripts:
     <div id="embedded-panel" class="embedded-panel">
       <div class="embedded-controls">
         <div class="field">
-          <label for="invidious-host">Invidious instance</label>
+          <label for="invidious-host" data-i18n="embedded.hostLabel">Invidious instance</label>
           <select id="invidious-host" aria-describedby="instances-status instances-error" disabled>
-            <option value="">Loading instances…</option>
+            <option value="" data-i18n="embedded.hostPlaceholder">Loading instances…</option>
           </select>
         </div>
         <p id="instances-status" class="status-message" role="status" aria-live="polite"></p>
         <div id="instances-error" class="error-message" role="alert" hidden>
           <p id="instances-error-text"></p>
-          <button type="button" class="button secondary" id="retry-instances">Retry loading instances</button>
+          <button type="button" class="button secondary" id="retry-instances" data-i18n="embedded.retryInstances">Retry loading instances</button>
         </div>
       </div>
 
       <!-- Notification toast for playlist feedback -->
       <div id="playlist-notification" class="notification" role="alert" aria-live="polite" hidden></div>
 
-      <form id="invidious-search-form" class="embedded-search" role="search" aria-label="Search Invidious videos">
+      <form id="invidious-search-form" class="embedded-search" role="search" aria-label="Search Invidious videos" data-i18n-aria-label="embedded.searchFormLabel">
         <div class="field">
-          <label for="invidious-search">Search videos</label>
-          <textarea id="invidious-search" rows="3" autocomplete="off" placeholder="Enter search terms, one per line"></textarea>
+          <label for="invidious-search" data-i18n="embedded.searchLabel">Search videos</label>
+          <textarea id="invidious-search" rows="3" autocomplete="off" placeholder="Enter search terms, one per line" data-i18n-placeholder="embedded.searchPlaceholder"></textarea>
         </div>
         <div class="form-actions">
-          <button type="submit" class="button primary" id="search-button" disabled>Search</button>
-          <button type="button" class="button secondary" id="trending-button" disabled>Browse trending</button>
+          <button type="submit" class="button primary" id="search-button" disabled data-i18n="embedded.search">Search</button>
+          <button type="button" class="button secondary" id="trending-button" disabled data-i18n="embedded.trending">Browse trending</button>
         </div>
       </form>
 
       <div class="embedded-browser">
         <div class="embedded-results">
           <div class="results-header">
-            <h3>Results</h3>
-            <button type="button" class="button secondary" id="retry-results" hidden>Retry search</button>
+            <h3 data-i18n="embedded.resultsHeading">Results</h3>
+            <button type="button" class="button secondary" id="retry-results" hidden data-i18n="embedded.retryResults">Retry search</button>
           </div>
-          <p id="results-status" class="status-message" role="status" aria-live="polite">Search for videos or browse trending using the selected Invidious instance.</p>
+          <p id="results-status" class="status-message" role="status" aria-live="polite" data-i18n="embedded.resultsStatus">Search for videos or browse trending using the selected Invidious instance.</p>
           <ul id="video-results" class="video-results" aria-label="Video results" aria-busy="false"></ul>
         </div>
 
         <div class="embedded-player-area">
           <div class="player-frame-wrap">
-            <p id="player-placeholder" class="player-placeholder">Select a video from the results to play it here.</p>
-            <iframe id="invidious-player" class="player-frame" title="Embedded Invidious player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen hidden></iframe>
+            <p id="player-placeholder" class="player-placeholder" data-i18n="embedded.playerPlaceholder">Select a video from the results to play it here.</p>
+            <iframe id="invidious-player" class="player-frame" title="Embedded Invidious player" data-i18n-title="embedded.playerTitle" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen hidden></iframe>
           </div>
           <p id="player-status" class="status-message" role="status" aria-live="polite"></p>
           <p id="player-warning" class="player-note">Some public Invidious instances block embedding or playback. If the player does not load, choose another Invidious instance or open the video on YouTube.</p>
 
           <div class="current-video-panel">
-            <h3>Current video</h3>
-            <p id="current-video-label" aria-live="polite">No video selected</p>
+            <h3 data-i18n="embedded.currentHeading">Current video</h3>
+            <p id="current-video-label" aria-live="polite" data-i18n="embedded.currentNone">No video selected</p>
             <div class="form-actions">
-              <button type="button" class="button primary" id="add-current-video">Add current video to playlist</button>
+              <button type="button" class="button primary" id="add-current-video" data-i18n="embedded.addCurrent">Add current video to playlist</button>
               <a id="open-current-video" class="button secondary" target="_blank" rel="noopener noreferrer" hidden>Open current video on YouTube</a>
             </div>
             <p id="embedded-status" class="status-message" role="status" aria-live="polite"></p>

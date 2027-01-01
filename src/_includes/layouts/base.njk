@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% if title %}{{ title }} · {{ site.name }}{% else %}{{ site.name }}{% endif %}</title>
     <meta name="description" content="{{ description or site.description }}">
+    <meta name="base-path" content="{{ '/' | url }}">
+    <meta name="i18n-scope" content="{{ i18nScope or 'site' }}">
+    <script type="module" src="{{ '/assets/js/i18n-boot.js' | url }}"></script>
     <style>
       :root {
         --color-background: {{ site.theme.background | safe }};
@@ -25,15 +28,20 @@
     {% endif %}
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a class="skip-link" href="#main-content" data-i18n="shell.skipToContent">Skip to content</a>
     <header class="site-header">
       <div class="container header-inner">
         <a class="site-brand" href="{{ '/' | url }}">{{ site.name }}</a>
         <nav aria-label="Primary">
           <ul class="nav-list">
-            <li><a href="{{ '/' | url }}">Catalog</a></li>
+            <li><a href="{{ '/' | url }}" data-i18n="shell.catalog">Catalog</a></li>
           </ul>
         </nav>
+        <div class="language-selector" role="group" aria-label="Select language">
+          <button type="button" class="language-option" data-lang="en" aria-pressed="true">English</button>
+          <button type="button" class="language-option" data-lang="pt" aria-pressed="false">Português</button>
+          <button type="button" class="language-option" data-lang="es" aria-pressed="false">Español</button>
+        </div>
       </div>
     </header>
     <main id="main-content" class="container page-main" tabindex="-1">
@@ -41,7 +49,7 @@
     </main>
     <footer class="site-footer">
       <div class="container">
-        <p>{{ site.name }} — {{ site.description }}</p>
+        <p>{{ site.name }} — <span data-i18n="shell.description">{{ site.description }}</span></p>
       </div>
     </footer>
     {% if scripts %}

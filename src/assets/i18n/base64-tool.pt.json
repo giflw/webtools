@@ -1,0 +1,19 @@
+{
+  "page": {
+    "title": "Codificador/Decodificador Base64",
+    "lead": "Converta texto para Base64 padrão ou decodifique Base64 de volta para texto UTF-8. Tudo é executado localmente no seu navegador."
+  },
+  "form": {
+    "heading": "Converter texto",
+    "inputLabel": "Texto de entrada",
+    "inputHelp": "Insira texto simples para codificar ou Base64 padrão para decodificar. Espaços em branco ao redor são ignorados na decodificação.",
+    "encode": "Codificar para Base64",
+    "decode": "Decodificar de Base64",
+    "copy": "Copiar resultado",
+    "clear": "Limpar"
+  },
+  "result": {
+    "heading": "Resultado",
+    "label": "Texto convertido"
+  }
+}

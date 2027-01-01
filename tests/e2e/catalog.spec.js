@@ -83,6 +83,11 @@ test("keyboard users can reach the skip link, primary navigation, and catalog to
     page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Catalog" }),
   ).toBeFocused();
 
+  for (const label of ["English", "Português", "Español"]) {
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: label })).toBeFocused();
+  }
+
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "YouTube Playlist Builder" })).toBeFocused();
 

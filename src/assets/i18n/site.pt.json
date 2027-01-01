@@ -1,0 +1,28 @@
+{
+  "shell": {
+    "skipToContent": "Ir para o conteúdo",
+    "catalog": "Catálogo",
+    "description": "Uma coleção crescente de pequenas ferramentas de navegador publicadas como páginas estáticas.",
+    "language": "Selecionar idioma"
+  },
+  "home": {
+    "title": "Ferramentas",
+    "empty": "Ainda não há ferramentas disponíveis."
+  },
+  "tools": {
+    "playlist-builder": {
+      "name": "Construtor de Playlists do YouTube",
+      "description": "Transforme uma lista de links ou IDs de vídeos do YouTube em um único link de playlist compartilhável e descubra mais vídeos sem sair da página."
+    },
+    "base64-tool": {
+      "name": "Codificador/Decodificador Base64",
+      "description": "Codifique texto UTF-8 para Base64 ou decodifique Base64 de volta para texto, inteiramente no seu navegador."
+    }
+  },
+  "status": {
+    "available": "disponível"
+  },
+  "languageSelector": {
+    "label": "Selecionar idioma"
+  }
+}

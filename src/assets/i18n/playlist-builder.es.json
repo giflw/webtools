@@ -1,0 +1,52 @@
+{
+  "page": {
+    "title": "Constructor de Listas de Reproducción de YouTube",
+    "lead": "Introduce un título y una lista de enlaces o IDs de vídeos de YouTube para crear un enlace de lista de reproducción compartible. Las líneas que no sean enlaces de YouTube se buscan automáticamente en Invidious para que descubras y añadas vídeos."
+  },
+  "build": {
+    "heading": "Crea tu lista de reproducción"
+  },
+  "form": {
+    "titleLabel": "Título de la lista de reproducción",
+    "entriesLabel": "Enlaces o IDs de vídeos de YouTube",
+    "entriesHelp": "Introduce un enlace de YouTube, ID de vídeo o término de búsqueda de Invidious por línea, o separa entradas con comas. Admite enlaces watch, youtu.be, Shorts, incorporados y en directo, además de IDs de 11 caracteres. Las líneas no reconocidas se buscan automáticamente en Invidious.",
+    "clear": "Borrar lista de reproducción"
+  },
+  "summary": {
+    "errorsHeading": "Revisa tu lista de reproducción",
+    "invalidHeading": "Entradas no válidas (excluidas)",
+    "duplicateHeading": "Entradas duplicadas (ignoradas)"
+  },
+  "result": {
+    "guidance": "Introduce un título y al menos un vídeo para generar un enlace de lista de reproducción.",
+    "label": "Enlace de la lista de reproducción generada",
+    "copy": "Copiar enlace de la lista",
+    "open": "Abrir en YouTube"
+  },
+  "message": {
+    "help": "El mensaje se crea a partir de los términos de búsqueda no reconocidos y del enlace de la lista de reproducción generada.",
+    "copy": "Copiar mensaje"
+  },
+  "embedded": {
+    "heading": "Descubrir con Invidious",
+    "help": "Las instancias públicas de Invidious se cargan automáticamente. Las líneas no reconocidas de la lista se buscan aquí, un término por línea; elige un resultado para añadirlo a tu lista o busca y explora vídeos en tendencia.",
+    "hostLabel": "Instancia de Invidious",
+    "hostPlaceholder": "Cargando instancias…",
+    "retryInstances": "Reintentar la carga de instancias",
+    "searchFormLabel": "Buscar vídeos en Invidious",
+    "searchLabel": "Buscar vídeos",
+    "searchPlaceholder": "Introduce términos de búsqueda, uno por línea",
+    "search": "Buscar",
+    "trending": "Ver tendencias",
+    "resultsHeading": "Resultados",
+    "retryResults": "Reintentar búsqueda",
+    "resultsStatus": "Busca vídeos o explora las tendencias usando la instancia seleccionada.",
+    "playerTitle": "Reproductor incorporado de Invidious",
+    "playerPlaceholder": "Selecciona un vídeo de los resultados para reproducirlo aquí.",
+    "playerWarning": "Algunas instancias públicas de Invidious bloquean la inserción o la reproducción. Si el reproductor no carga, elige otra instancia o abre el vídeo en YouTube.",
+    "currentHeading": "Vídeo actual",
+    "currentNone": "Ningún vídeo seleccionado",
+    "addCurrent": "Añadir vídeo actual a la lista",
+    "openCurrent": "Abrir vídeo actual en YouTube"
+  }
+}

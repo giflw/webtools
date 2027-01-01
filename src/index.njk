@@ -6,8 +6,8 @@ styles:
 ---
 
 <div class="page-heading">
-  <h1>Tools</h1>
-  <p class="lead">{{ site.description }}</p>
+  <h1 data-i18n="home.title">Tools</h1>
+  <p class="lead" data-i18n="shell.description">{{ site.description }}</p>
 </div>
 
 {% if tools and tools.length %}
@@ -15,15 +15,15 @@ styles:
   {% for tool in tools %}
   <li>
     <article class="catalog-card" aria-labelledby="tool-{{ tool.id }}">
-      <h2 id="tool-{{ tool.id }}"><a href="{{ tool.url | url }}">{{ tool.name }}</a></h2>
-      <p>{{ tool.description }}</p>
+      <h2 id="tool-{{ tool.id }}"><a href="{{ tool.url | url }}" data-i18n="tools.{{ tool.id }}.name">{{ tool.name }}</a></h2>
+      <p data-i18n="tools.{{ tool.id }}.description">{{ tool.description }}</p>
       {% if tool.status %}
-      <p><span class="tool-status">{{ tool.status }}</span></p>
+      <p><span class="tool-status" data-i18n="status.{{ tool.status }}">{{ tool.status }}</span></p>
       {% endif %}
     </article>
   </li>
   {% endfor %}
 </ul>
 {% else %}
-<p class="empty-state">No tools are available yet.</p>
+<p class="empty-state" data-i18n="home.empty">No tools are available yet.</p>
 {% endif %}

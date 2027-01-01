@@ -2,6 +2,7 @@
 layout: layouts/base.njk
 title: Base64 Encoder/Decoder
 description: Encode UTF-8 text into Base64 or decode Base64 back into text, entirely in your browser.
+i18nScope: base64-tool
 styles:
   - /assets/css/base64-tool.css
 scripts:
@@ -9,17 +10,17 @@ scripts:
 ---
 
 <div class="page-heading">
-  <h1>Base64 Encoder/Decoder</h1>
-  <p class="lead">Convert text to standard Base64 or decode Base64 back to UTF-8 text. Everything runs locally in your browser.</p>
+  <h1 data-i18n="page.title">Base64 Encoder/Decoder</h1>
+  <p class="lead" data-i18n="page.lead">Convert text to standard Base64 or decode Base64 back to UTF-8 text. Everything runs locally in your browser.</p>
 </div>
 
 <div class="tool-layout">
   <section class="panel" aria-labelledby="base64-form-heading">
-    <h2 id="base64-form-heading">Convert text</h2>
+    <h2 id="base64-form-heading" data-i18n="form.heading">Convert text</h2>
     <div class="field">
-      <label for="base64-input">Input text</label>
+      <label for="base64-input" data-i18n="form.inputLabel">Input text</label>
       <textarea id="base64-input" rows="6" autocomplete="off" spellcheck="false" aria-describedby="base64-input-help base64-error"></textarea>
-      <p id="base64-input-help" class="field-help">Enter plain text to encode or standard Base64 to decode. Surrounding whitespace is ignored when decoding.</p>
+      <p id="base64-input-help" class="field-help" data-i18n="form.inputHelp">Enter plain text to encode or standard Base64 to decode. Surrounding whitespace is ignored when decoding.</p>
     </div>
 
     <fieldset class="field direction-field">
@@ -27,11 +28,11 @@ scripts:
       <div class="direction-options">
         <label class="direction-option">
           <input type="radio" name="direction" id="direction-encode" value="encode" checked>
-          <span>Encode to Base64</span>
+          <span data-i18n="form.encode">Encode to Base64</span>
         </label>
         <label class="direction-option">
           <input type="radio" name="direction" id="direction-decode" value="decode">
-          <span>Decode from Base64</span>
+          <span data-i18n="form.decode">Decode from Base64</span>
         </label>
       </div>
     </fieldset>
@@ -39,16 +40,16 @@ scripts:
     <p id="base64-error" class="field-error" role="alert" hidden></p>
 
     <div class="form-actions">
-      <button type="button" class="button primary" id="base64-copy">Copy result</button>
-      <button type="button" class="button secondary" id="base64-clear">Clear</button>
+      <button type="button" class="button primary" id="base64-copy" data-i18n="form.copy">Copy result</button>
+      <button type="button" class="button secondary" id="base64-clear" data-i18n="form.clear">Clear</button>
     </div>
     <p id="base64-status" role="status" aria-live="polite" aria-atomic="true"></p>
   </section>
 
   <section class="panel result-panel" aria-labelledby="base64-result-heading">
-    <h2 id="base64-result-heading">Result</h2>
+    <h2 id="base64-result-heading" data-i18n="result.heading">Result</h2>
     <div class="field">
-      <label for="base64-output">Converted text</label>
+      <label for="base64-output" data-i18n="result.label">Converted text</label>
       <textarea id="base64-output" rows="6" readonly></textarea>
     </div>
   </section>

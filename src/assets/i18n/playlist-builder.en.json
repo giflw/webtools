@@ -1,0 +1,52 @@
+{
+  "page": {
+    "title": "YouTube Playlist Builder",
+    "lead": "Enter a title and any list of YouTube links or video IDs to create one shareable playlist link. Lines that are not YouTube links are searched automatically in Invidious so you can discover and add videos."
+  },
+  "build": {
+    "heading": "Build your playlist"
+  },
+  "form": {
+    "titleLabel": "Playlist title",
+    "entriesLabel": "YouTube links or video IDs",
+    "entriesHelp": "Enter one YouTube link, video ID, or Invidious search term per line, or separate entries with commas. Supports youtube.com watch links, youtu.be short links, Shorts, embed, live, and bare 11-character video IDs. Unrecognized lines are searched automatically in Invidious.",
+    "clear": "Clear playlist"
+  },
+  "summary": {
+    "errorsHeading": "Check your playlist",
+    "invalidHeading": "Invalid entries (excluded)",
+    "duplicateHeading": "Duplicate entries (ignored)"
+  },
+  "result": {
+    "guidance": "Enter a title and at least one video to generate a playlist link.",
+    "label": "Generated playlist link",
+    "copy": "Copy playlist link",
+    "open": "Open on YouTube"
+  },
+  "message": {
+    "help": "The message is built from the unrecognized search terms and the generated playlist link.",
+    "copy": "Copy message"
+  },
+  "embedded": {
+    "heading": "Discover with Invidious",
+    "help": "Public Invidious instances load automatically. Unrecognized lines from the playlist input are searched here, one term per line; pick a result to add it to your playlist, or search and browse trending videos.",
+    "hostLabel": "Invidious instance",
+    "hostPlaceholder": "Loading instances…",
+    "retryInstances": "Retry loading instances",
+    "searchFormLabel": "Search Invidious videos",
+    "searchLabel": "Search videos",
+    "searchPlaceholder": "Enter search terms, one per line",
+    "search": "Search",
+    "trending": "Browse trending",
+    "resultsHeading": "Results",
+    "retryResults": "Retry search",
+    "resultsStatus": "Search for videos or browse trending using the selected Invidious instance.",
+    "playerTitle": "Embedded Invidious player",
+    "playerPlaceholder": "Select a video from the results to play it here.",
+    "playerWarning": "Some public Invidious instances block embedding or playback. If the player does not load, choose another Invidious instance or open the video on YouTube.",
+    "currentHeading": "Current video",
+    "currentNone": "No video selected",
+    "addCurrent": "Add current video to playlist",
+    "openCurrent": "Open current video on YouTube"
+  }
+}

@@ -138,3 +138,21 @@ State is session-only and in memory; reloading the page resets the selected host
 - A matrix green accent is applied by `src/assets/css/base64-tool.css` to this tool page only
   (`#008000`/white in light mode, `#3fb950`/dark text in dark mode, both WCAG 2.1 AA). The
   shared theme, home page monochrome palette, and other tools are unchanged.
+
+## Internationalization
+
+The site supports English (`en`), Portuguese (`pt`), and Spanish (`es`). The active language is
+auto-selected from the visitor's browser locale (regional variants such as `pt-BR` and `es-MX`
+map to their base language; unsupported locales fall back to English). A language selector in
+the shared header offers **English**, **Português**, and **Español**; choosing one switches
+visible text immediately and carries `?lang=<code>` on internal links for the rest of the visit.
+
+- `src/assets/i18n/site.<lang>.json` holds shared strings: site shell, home page, catalog tool
+  names/descriptions, status labels, and language selector labels.
+- `src/assets/i18n/<tool>.<lang>.json` holds each tool's own strings (`playlist-builder`,
+  `base64-tool`). Missing keys fall back to English, and raw translation keys are never shown.
+- `src/assets/js/lib/i18n.js` and `src/assets/js/i18n-boot.js` load JSON resources via the
+  configured base path and apply `data-i18n` attributes with safe DOM APIs.
+- To add a language, create `site.<code>.json` and `<tool>.<code>.json` and add the code to
+  `SUPPORTED_LANGUAGES`/`LANGUAGE_OPTIONS` in `src/assets/js/lib/i18n.js`. To add a tool,
+  create `<tool>.{en,pt,es}.json` and set `i18nScope` in its page front matter.

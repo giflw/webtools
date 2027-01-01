@@ -1,0 +1,19 @@
+{
+  "page": {
+    "title": "Base64 Encoder/Decoder",
+    "lead": "Convert text to standard Base64 or decode Base64 back to UTF-8 text. Everything runs locally in your browser."
+  },
+  "form": {
+    "heading": "Convert text",
+    "inputLabel": "Input text",
+    "inputHelp": "Enter plain text to encode or standard Base64 to decode. Surrounding whitespace is ignored when decoding.",
+    "encode": "Encode to Base64",
+    "decode": "Decode from Base64",
+    "copy": "Copy result",
+    "clear": "Clear"
+  },
+  "result": {
+    "heading": "Result",
+    "label": "Converted text"
+  }
+}

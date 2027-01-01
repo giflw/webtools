@@ -109,6 +109,29 @@ textarea {
   color: var(--color-accent);
 }
 
+.language-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.language-option {
+  padding: 0.25rem 0.55rem;
+  background: transparent;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.language-option[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  border-color: var(--color-accent);
+  font-weight: 700;
+}
+
 .nav-list {
   display: flex;
   flex-wrap: wrap;
