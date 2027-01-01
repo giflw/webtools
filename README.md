@@ -2,7 +2,7 @@
 
 A static portfolio of small browser tools, built with [Eleventy](https://www.11ty.dev/) and published on GitHub Pages. All tool logic runs in the visitor's browser; there is no backend, database, account system, analytics, or stored user data.
 
-The initial catalog contains one tool: **YouTube Playlist Builder**, which turns a title and a list of YouTube links or video IDs into one shareable playlist link and can discover videos through public Invidious instances.
+The initial catalog contains two tools: **YouTube Playlist Builder**, which turns a title and a list of YouTube links or video IDs into one shareable playlist link and can discover videos through public Invidious instances, and **Base64 Encoder/Decoder**, which encodes UTF-8 text to Base64 and decodes valid Base64 back to text.
 
 ## Requirements
 
@@ -21,6 +21,7 @@ npm run serve
 
 - Catalog: `http://localhost:9000/`
 - Playlist Builder: `http://localhost:9000/tools/playlist-builder/`
+- Base64 Encoder/Decoder: `http://localhost:9000/tools/base64-tool/`
 
 Build the static output into `_site/`:
 
@@ -33,7 +34,7 @@ The output is plain HTML, CSS, and ES-module JavaScript. No server runtime is ne
 ## Tests
 
 ```bash
-npm run test:unit   # Node test runner: parsing, playlist URL, Invidious helpers
+npm run test:unit   # Node test runner: parsing, playlist URL, Invidious helpers, Base64 conversion
 npm run test:e2e    # Playwright Chromium with mocked Invidious endpoints
 npm test            # unit + E2E + build
 ```
@@ -125,3 +126,17 @@ If the official instance list, a selected instance's API, or the embedded player
 The generated playlist result also provides an **Open playlist in iframe** button, which shows the current playlist URL in an iframe inside the result panel.
 
 State is session-only and in memory: closing/reopening embedded mode preserves the selected host, search results, current video, playlist title, entries, and generated link; reloading the page resets everything. No titles or video lists are sent anywhere except the visitor's own browser requests to `api.invidious.io`, the selected Invidious instance, and links the visitor chooses to open on YouTube.
+
+## Base64 Encoder/Decoder tool
+
+- `src/tools/base64-tool.njk`, `src/assets/js/base64-tool.js`, `src/assets/js/lib/base64.js`,
+  and `src/assets/css/base64-tool.css` implement the Base64 tool, registered in
+  `src/_data/tools.json` at `/tools/base64-tool/`.
+- Enter UTF-8 text to encode to standard Base64 (RFC 4648), or enter Base64 to decode back to
+  UTF-8 text; surrounding whitespace is ignored when decoding and invalid Base64 is rejected
+  with a clear error and no output.
+- Results are rendered with safe DOM APIs and copied via the clipboard with a fallback; input,
+  direction, and output stay in memory only.
+- A matrix green accent is applied by `src/assets/css/base64-tool.css` to this tool page only
+  (`#008000`/white in light mode, `#3fb950`/dark text in dark mode, both WCAG 2.1 AA). The
+  shared theme, home page monochrome palette, and other tools are unchanged.

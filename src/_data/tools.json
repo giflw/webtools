@@ -5,5 +5,12 @@
     "description": "Turn a list of YouTube links or video IDs into one shareable playlist link, and discover more videos without leaving the page.",
     "url": "/tools/playlist-builder/",
     "status": "available"
+  },
+  {
+    "id": "base64-tool",
+    "name": "Base64 Encoder/Decoder",
+    "description": "Encode UTF-8 text into Base64 or decode Base64 back into text, entirely in your browser.",
+    "url": "/tools/base64-tool/",
+    "status": "available"
   }
 ]
