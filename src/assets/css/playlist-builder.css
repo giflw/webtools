@@ -708,3 +708,44 @@
   display: inline-block;
   margin-top: 0.4rem;
 }
+
+.search-tab {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+
+.search-tab [role="tab"] {
+  border: 0;
+  border-radius: 0;
+}
+
+.tab-close-button {
+  padding: 0.35rem 0.55rem;
+  background: transparent;
+  color: var(--color-text);
+  border: 0;
+  border-left: 1px solid var(--color-border);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.chip-toggle {
+  padding: 0.3rem 0.8rem;
+  margin: 0.4rem 0;
+  border-radius: 999px;
+  border: 1px solid var(--color-accent);
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip-toggle[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}

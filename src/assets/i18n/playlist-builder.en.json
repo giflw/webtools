@@ -50,6 +50,10 @@
   "entryList": {
     "remove": "Remove",
     "play": "Play",
-    "stop": "Stop"
+    "stop": "Stop",
+    "search": "Search"
+  },
+  "tabs": {
+    "autoClose": "Auto-close tab on add"
   }
 }

@@ -15,6 +15,7 @@ import {
   selectDefaultInstance,
 } from "./lib/invidious.js";
 import { buildShareMessage, buildShareTargets } from "./lib/share.js";
+import { closeTabByKey, selectOrCreateTab } from "./lib/search-tabs.js";
 
 const PLAYER_LOAD_TIMEOUT_MS = 5000;
 
@@ -52,6 +53,50 @@ const entryList = document.querySelector("#entry-list");
 const entryPlayerWrap = document.querySelector("#entry-player-wrap");
 const entryPlayer = document.querySelector("#entry-player");
 const inlinePlayback = { videoId: null };
+const autoCloseToggle = document.querySelector("#auto-close-toggle");
+let autoCloseEnabled = true;
+
+if (autoCloseToggle) {
+  autoCloseToggle.addEventListener("click", () => {
+    autoCloseEnabled = !autoCloseEnabled;
+    autoCloseToggle.setAttribute("aria-pressed", String(autoCloseEnabled));
+  });
+}
+
+function closeResultTab(query) {
+  const outcome = closeTabByKey(
+    embeddedState.searchTabs,
+    embeddedState.activeTabIndex,
+    query,
+  );
+  cancelResultsRequest();
+  clearCurrentVideo();
+  embeddedState.searchTabs = outcome.tabs;
+  embeddedState.activeTabIndex = outcome.activeTabIndex;
+  embeddedState.resultsStatus = outcome.tabs.length ? "ready" : "idle";
+  embeddedState.resultsError = null;
+  renderResults();
+}
+
+function openEntrySearch(term) {
+  const outcome = selectOrCreateTab(embeddedState.searchTabs, term);
+  embeddedState.searchTabs = outcome.tabs;
+  embeddedState.activeTabIndex = outcome.activeTabIndex;
+  embeddedState.browseMode = "search";
+  const tab = embeddedState.searchTabs[outcome.activeTabIndex];
+  if (!embeddedState.selectedHost) {
+    tab.resultsStatus = "error";
+    tab.resultsError = "Select an Invidious instance first.";
+    embeddedState.resultsStatus = "error";
+    renderResults();
+    return;
+  }
+  if (outcome.created) {
+    void runBrowse("search", outcome.query, tab);
+  } else {
+    renderResults();
+  }
+}
 
 const embeddedPanel = document.querySelector("#embedded-panel");
 const hostSelect = document.querySelector("#invidious-host");
@@ -578,6 +623,14 @@ function renderEntryList() {
     removeButton.addEventListener("click", () => removeEntryRaw(entry.raw));
     li.append(removeButton);
 
+    const searchButton = document.createElement("button");
+    searchButton.type = "button";
+    searchButton.className = "button secondary entry-search-button";
+    searchButton.textContent = "Search";
+    searchButton.setAttribute("aria-label", `Search ${entry.raw} in Invidious`);
+    searchButton.addEventListener("click", () => openEntrySearch(entry.raw));
+    li.append(searchButton);
+
     const isPlaying = inlinePlayback.videoId === entry.videoId;
     const playButton = document.createElement("button");
     playButton.type = "button";
@@ -626,6 +679,9 @@ function renderResults() {
     tabsContainer.append(allButton);
 
     embeddedState.searchTabs.forEach((tab, index) => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "search-tab";
+
       const tabButton = document.createElement("button");
       tabButton.setAttribute("role", "tab");
       tabButton.setAttribute("aria-selected", String(embeddedState.activeTabIndex === index));
@@ -634,7 +690,19 @@ function renderResults() {
         embeddedState.activeTabIndex = index;
         renderResults();
       });
-      tabsContainer.append(tabButton);
+      wrapper.append(tabButton);
+
+      const closeButton = document.createElement("button");
+      closeButton.type = "button";
+      closeButton.className = "tab-close-button";
+      closeButton.textContent = "×";
+      closeButton.setAttribute("aria-label", `Close ${tab.query} tab`);
+      closeButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        closeResultTab(tab.query);
+      });
+      wrapper.append(closeButton);
+      tabsContainer.append(wrapper);
     });
 
     resultsList.append(tabsContainer);
@@ -764,7 +832,7 @@ function renderResults() {
     addButton.disabled = isAlreadyInPlaylist;
     addButton.addEventListener("click", (e) => {
       e.stopPropagation();
-      addVideoToPlaylist(result);
+      addVideoToPlaylist(result, activeTab ? activeTab.query : null);
     });
     li.append(addButton);
     if (isCurrent) li.append(renderInlinePlayer(result));
@@ -1033,7 +1101,7 @@ retryResultsButton.addEventListener("click", () => {
   }
 });
 
-function addVideoToPlaylist(video) {
+function addVideoToPlaylist(video, tabQuery = null) {
   if (!video || !VIDEO_ID_PATTERN.test(video.videoId)) {
     showNotification("Select a video first.");
     return;
@@ -1071,6 +1139,7 @@ function addVideoToPlaylist(video) {
   playlistState.hasAttemptedGenerate = true;
   entriesInput.value = playlistState.entriesText;
   renderPlaylist();
+  if (autoCloseEnabled && tabQuery) closeResultTab(tabQuery);
   showNotification(`"${video.title}" added to playlist.`);
 }
 

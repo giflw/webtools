@@ -50,6 +50,10 @@
   "entryList": {
     "remove": "Quitar",
     "play": "Reproducir",
-    "stop": "Detener"
+    "stop": "Detener",
+    "search": "Buscar"
+  },
+  "tabs": {
+    "autoClose": "Cerrar pestaña al añadir"
   }
 }

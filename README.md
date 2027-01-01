@@ -164,3 +164,11 @@ visible text immediately and carries `?lang=<code>` on internal links for the re
 - To add a language, create `site.<code>.json` and `<tool>.<code>.json` and add the code to
   `SUPPORTED_LANGUAGES`/`LANGUAGE_OPTIONS` in `src/assets/js/lib/i18n.js`. To add a tool,
   create `<tool>.{en,pt,es}.json` and set `i18nScope` in its page front matter.
+
+### Search result tab controls
+
+Each Invidious search result tab has a close button that discards its cached results. A chip-style
+**Auto-close tab on add** toggle (enabled by default) closes a tab automatically when a result
+from it is added to the playlist; toggle it off to keep tabs open. Each playlist entry row also has
+a **Search** button beside **Remove** that opens a result tab for that entry's raw text or video ID
+(or selects the existing tab if one already exists).

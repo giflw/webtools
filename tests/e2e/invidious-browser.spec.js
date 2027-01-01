@@ -287,7 +287,7 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
 
   const alphaResult = results.getByRole("button", { name: /Alpha Lofi One/ });
   await expect(alphaResult).toBeVisible();
-  await expect(results.getByRole("button")).toHaveCount(2);
+  await expect(results.locator(".result-button")).toHaveCount(1);
   await expect(results).not.toContainText("Ignored Channel");
   await expect(results).not.toContainText("Ignored Bad");
 
@@ -300,6 +300,7 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   await expect(page.locator(".invidious-disclaimer")).toBeVisible();
 
 
+  await page.locator("#auto-close-toggle").click();
   await results.getByRole("button", { name: `Add ${VIDEO_A} to playlist` }).click();
   await expect(page.locator("#playlist-notification")).toHaveText('"Alpha Lofi One" added to playlist.');
   await expect(entries).toHaveValue(
@@ -376,7 +377,7 @@ test("embedded mode handles empty query, empty results, errors with retry, and n
 
   await entries.fill("empty");
   await expect(resultsStatus).toHaveText("No videos found.");
-  await expect(results.getByRole("button")).toHaveCount(0);
+  await expect(results.locator(".result-button")).toHaveCount(0);
 
   await entries.fill("boom");
   await expect(resultsStatus).toHaveText("Could not load videos from this Invidious instance.");
@@ -504,7 +505,7 @@ test("embedded trending shows an empty state when the instance returns no videos
   await trendingButton.click();
   await expect(resultsStatus).toHaveText("Loading trending videos…");
   await expect(resultsStatus).toHaveText("No videos found.");
-  await expect(results.getByRole("button")).toHaveCount(0);
+  await expect(results.locator(".result-button")).toHaveCount(0);
   await expect(page.locator("#retry-results")).toBeHidden();
   await expect(trendingButton).toBeEnabled();
 });
@@ -714,4 +715,52 @@ test("unrecognized lines are searched as individual Invidious terms with manual 
   await entries.fill([VIDEO_B, "lofi"].join("\n"));
   await expect(tablist.getByRole("tab", { name: "chill" })).toHaveCount(0, { timeout: 5000 });
   await expect(tablist.getByRole("tab")).toHaveCount(2);
+});
+
+test("tab close buttons, auto-close chip, and per-entry search button manage result tabs", async ({ page }) => {
+  await mockInstances(page);
+  await mockAlpha(page);
+  await mockBeta(page);
+
+  await page.goto("/tools/playlist-builder/");
+
+  const chip = page.locator("#auto-close-toggle");
+  await expect(chip).toBeVisible();
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
+
+  const entries = page.getByLabel("YouTube links or video IDs");
+  await entries.fill("lofi\nchill");
+  const tablist = page.getByRole("tablist", { name: "Search result tabs" });
+  await expect(tablist.getByRole("tab", { name: "lofi" })).toBeVisible();
+  await expect(tablist.getByRole("tab", { name: "chill" })).toBeVisible();
+
+  // Manual close discards the tab and its results
+  await page.getByRole("button", { name: "Close chill tab" }).click();
+  await expect(tablist.getByRole("tab", { name: "chill" })).toHaveCount(0);
+  await expect(tablist.getByRole("tab", { name: "lofi" })).toBeVisible();
+
+  // Auto-close enabled: adding a result from the active tab closes that tab
+  await page.getByRole("button", { name: `Add ${VIDEO_A} to playlist` }).click();
+  await expect(tablist.getByRole("tab", { name: "lofi" })).toHaveCount(0);
+  await expect(entries).toHaveValue(new RegExp(VIDEO_A));
+
+  // Toggle off: adding from a new tab keeps it open
+  await chip.click();
+  await expect(chip).toHaveAttribute("aria-pressed", "false");
+  await entries.fill("chill");
+  await expect(tablist.getByRole("tab", { name: "chill" })).toBeVisible();
+  await page.getByRole("button", { name: `Add ${VIDEO_A} to playlist` }).click();
+  await expect(tablist.getByRole("tab", { name: "chill" })).toBeVisible();
+
+  // Per-entry search button beside Remove creates/selects a tab for raw entry text
+  const rawUrl = `https://www.youtube.com/watch?v=${VIDEO_A}`;
+  const searchEntry = page.getByRole("button", { name: `Search ${rawUrl} in Invidious` });
+  await expect(searchEntry).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove Alpha Lofi One from playlist" })).toBeVisible();
+  await searchEntry.click();
+  await expect(tablist.getByRole("tab", { name: rawUrl })).toBeVisible();
+  await page.getByRole("tab", { name: "chill" }).click();
+  await searchEntry.click();
+  await expect(tablist.getByRole("tab", { name: rawUrl })).toHaveCount(1);
+  await expect(tablist.getByRole("tab", { name: rawUrl })).toHaveAttribute("aria-selected", "true");
 });
