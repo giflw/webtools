@@ -37,8 +37,15 @@ Global site identity and theme configuration in `src/_data/site.json`.
 | `theme.accentText` | CSS color | yes | Text color on accent backgrounds |
 | `theme.border` | CSS color | yes | Border/divider token |
 | `theme.fontFamily` | string | yes | System/fallback font stack |
+| `theme.dark.background` | CSS color | yes | Dark-mode page background token; applied in `@media (prefers-color-scheme: dark)` |
+| `theme.dark.surface` | CSS color | yes | Dark-mode card/panel background token; applied in `@media (prefers-color-scheme: dark)` |
+| `theme.dark.text` | CSS color | yes | Dark-mode primary text token; WCAG 2.1 AA contrast against background/surface |
+| `theme.dark.muted` | CSS color | yes | Dark-mode secondary text token; WCAG 2.1 AA contrast for used text sizes |
+| `theme.dark.accent` | CSS color | yes | Dark-mode accent/link/button token with accessible contrast for its text use |
+| `theme.dark.accentText` | CSS color | yes | Text color on dark accent backgrounds |
+| `theme.dark.border` | CSS color | yes | Dark-mode border/divider token |
 
-The base layout emits these theme values as CSS custom properties so every page shares the same visual identity. Theme changes only require editing this file.
+The base layout emits these theme values as CSS custom properties so every page shares the same visual identity. Theme changes only require editing this file. Dark tokens are applied via a `@media (prefers-color-scheme: dark)` block in `src/assets/css/theme.css`; hardcoded light-only colors in tool stylesheets need matching dark overrides.
 
 ## 2. Client-Side Playlist State
 
@@ -92,7 +99,7 @@ The message shown on the tool page and offered for copying.
 | Field | Type | Description / Rules |
 |-------|------|---------------------|
 | `searchTerms` | `string[]` | Non-empty trimmed lines from the search textarea (`parseSearchTerms`) |
-| `parts` | `string[]` | Search terms, followed by the current playlist link when present |
+| `parts` | `string[]` | Search terms, followed by the current playlist link when present (the link is the final part and is separated from the last term by a blank line) |
 | `text` | `string` | Search terms joined with `\n`, then a blank line and the playlist link when present |
 
 **Derivation rules**:

@@ -238,11 +238,11 @@ Task: "Extend src/assets/css/playlist-builder.css"
 
 ## Phase 8: Convergence
 
-- [ ] T040 Add the dark theme support task per SC-012 (missing)
-- [ ] T041 Clarify the Message entity field descriptions per data-model Message (partial)
-- [ ] T042 Document the dark theme token constraints per SiteConfig.theme (partial)
-- [ ] T043 Verify and complete the T034 sub-item coverage per T034 (partial)
-- [ ] T044 Verify and complete the T035 sub-item coverage per T035 (partial)
-- [ ] T045 Verify and complete the T036 sub-item coverage per T036 (partial)
-- [ ] T046 Verify and complete the T037 sub-item coverage per T037 (partial)
-- [ ] T047 Verify and complete the T038 sub-item coverage per T038 (partial)
+- [X] T040 Add the dark theme support task per SC-012 (missing)
+- [X] T041 Clarify the Message entity field descriptions per data-model Message (partial)
+- [X] T042 Document the dark theme token constraints per SiteConfig.theme (partial)
+- [X] T043 Verify and complete the T034 sub-item coverage per T034 (partial)
+- [X] T044 Verify and complete the T035 sub-item coverage per T035 (partial)
+- [X] T045 Verify and complete the T036 sub-item coverage per T036 (partial)
+- [X] T046 Verify and complete the T037 sub-item coverage per T037 (partial)
+- [X] T047 Verify and complete the T038 sub-item coverage per T038 (partial)
