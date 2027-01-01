@@ -24,7 +24,7 @@
     "open": "Abrir en YouTube"
   },
   "message": {
-    "help": "El mensaje se crea a partir de los términos de búsqueda no reconocidos y del enlace de la lista de reproducción generada.",
+    "help": "El mensaje lista el título de cada vídeo en su propia línea, seguido de una línea en blanco y del enlace de la lista de reproducción generada.",
     "copy": "Copiar mensaje"
   },
   "embedded": {
@@ -33,10 +33,6 @@
     "hostLabel": "Instancia de Invidious",
     "hostPlaceholder": "Cargando instancias…",
     "retryInstances": "Reintentar la carga de instancias",
-    "searchFormLabel": "Buscar vídeos en Invidious",
-    "searchLabel": "Buscar vídeos",
-    "searchPlaceholder": "Introduce términos de búsqueda, uno por línea",
-    "search": "Buscar",
     "trending": "Ver tendencias",
     "resultsHeading": "Resultados",
     "retryResults": "Reintentar búsqueda",
@@ -48,5 +44,13 @@
     "currentNone": "Ningún vídeo seleccionado",
     "addCurrent": "Añadir vídeo actual a la lista",
     "openCurrent": "Abrir vídeo actual en YouTube"
+  },
+  "share": {
+    "button": "Compartir",
+    "optionsLabel": "Opciones para compartir",
+    "copy": "Copiar",
+    "whatsapp": "WhatsApp",
+    "telegram": "Telegram",
+    "email": "Correo electrónico"
   }
 }

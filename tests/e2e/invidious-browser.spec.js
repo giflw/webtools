@@ -277,8 +277,6 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
     .evaluateAll((options) => options.find((option) => option.textContent.includes("down.invidious.test"))?.textContent ?? "");
   expect(downOption).toMatch(/unavailable/i);
 
-  const searchInput = page.getByLabel("Search videos");
-  const searchButton = page.getByRole("button", { name: "Search", exact: true });
   const results = page.getByRole("list", { name: "Video results" });
   const resultsStatus = page.locator("#results-status");
   const iframe = page.getByTitle("Embedded Invidious player");
@@ -287,9 +285,7 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   const addButton = page.getByRole("button", { name: "Add current video to playlist" });
   const embeddedStatus = page.locator("#embedded-status");
 
-  await searchInput.fill("lofi");
-  await searchButton.click();
-  await expect(resultsStatus).toHaveText("Searching…");
+  await entries.fill(`${VIDEO_B}\nlofi`);
 
   const alphaResult = results.getByRole("button", { name: /Alpha Lofi One/ });
   await expect(alphaResult).toBeVisible();
@@ -316,7 +312,7 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   await addButton.click();
   await expect(page.locator("#playlist-notification")).toHaveText('"Alpha Lofi One" added to playlist.');
   await expect(entries).toHaveValue(
-    `https://www.youtube.com/watch?v=${VIDEO_B}\nhttps://www.youtube.com/watch?v=${VIDEO_A}`,
+    `${VIDEO_B}\nlofi\nhttps://www.youtube.com/watch?v=${VIDEO_A}`,
   );
   const afterFirstAdd = `https://www.youtube.com/watch_videos?video_ids=${VIDEO_B},${VIDEO_A}&title=My%20Mix`;
   await expect(playlistUrl).toHaveValue(afterFirstAdd);
@@ -348,15 +344,10 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   await expect(title).toHaveValue("My Mix");
   await expect(entries).toHaveValue(new RegExp(VIDEO_B));
   await expect(playlistUrl).toHaveValue(finalUrl);
-  await expect(results.getByRole("button")).toHaveCount(0);
   await expect(currentLabel).toHaveText("No video selected");
   await expect(iframe).toBeHidden();
   expect(await iframe.getAttribute("src")).toBeNull();
   await expect(openCurrent).toBeHidden();
-  await expect(searchInput).toHaveValue("lofi");
-  await expect(resultsStatus).toHaveText("Search for videos or browse trending using the selected Invidious instance.");
-
-  await searchButton.click();
   const betaResult = results.getByRole("button", { name: /Beta Result Video/ });
   await expect(betaResult).toBeVisible();
   await betaResult.click();
@@ -366,7 +357,6 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
 
   await expect(page.locator("#embedded-panel")).toBeVisible();
   await expect(host).toHaveValue(BETA_URI);
-  await expect(searchInput).toHaveValue("lofi");
   await expect(results.getByRole("button", { name: /Beta Result Video/ })).toBeVisible();
   await expect(currentLabel).toContainText("Beta Result Video");
   await expect(iframe).toBeVisible();
@@ -401,23 +391,17 @@ test("embedded mode handles empty query, empty results, errors with retry, and n
   await expect(entries).toHaveValue("");
   await expect(page.getByLabel("Generated playlist link")).toBeHidden();
 
-  const searchInput = page.getByLabel("Search videos");
-  const searchButton = page.getByRole("button", { name: "Search", exact: true });
   const resultsStatus = page.locator("#results-status");
   const results = page.getByRole("list", { name: "Video results" });
   const iframe = page.getByTitle("Embedded Invidious player");
 
-  await searchButton.click();
-  await expect(resultsStatus).toHaveText("Enter at least one search term, one per line.");
   expect(alpha.getSearchCalls()).toBe(0);
 
-  await searchInput.fill("empty");
-  await searchButton.click();
+  await entries.fill("empty");
   await expect(resultsStatus).toHaveText("No videos found.");
   await expect(results.getByRole("button")).toHaveCount(0);
 
-  await searchInput.fill("boom");
-  await searchButton.click();
+  await entries.fill("boom");
   await expect(resultsStatus).toHaveText("Could not load videos from this Invidious instance.");
   const retryButton = page.getByRole("button", { name: "Retry" });
   await expect(retryButton).toBeVisible();
@@ -453,7 +437,6 @@ test("instance list failure shows retry and keeps the manual playlist form usabl
 
   const host = page.getByLabel("Invidious instance");
   await expect(host).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Search", exact: true })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Browse trending" })).toBeDisabled();
 
   await entries.fill(`${VIDEO_A}\n${VIDEO_B}`);
@@ -465,7 +448,6 @@ test("instance list failure shows retry and keeps the manual playlist form usabl
   await expect(host).toBeEnabled();
   await expect(host).toHaveValue(ALPHA_URI);
   await expect(instancesError).toBeHidden();
-  await expect(page.getByRole("button", { name: "Search", exact: true })).toBeEnabled();
   expect(instances.getCalls()).toBe(2);
 });
 
@@ -481,21 +463,17 @@ test("hanging Invidious search times out within five seconds with retry and keep
   const host = page.getByLabel("Invidious instance");
   await expect(host).toBeEnabled();
 
-  const searchInput = page.getByLabel("Search videos");
-  const searchButton = page.getByRole("button", { name: "Search", exact: true });
   const resultsStatus = page.locator("#results-status");
-  await searchInput.fill("slow query");
-  await searchButton.click();
+  const entries = page.getByLabel("YouTube links or video IDs");
+  await entries.fill("slow query");
   await expect(resultsStatus).toHaveText("Searching…");
 
   await page.clock.fastForward(5000);
   await expect(resultsStatus).toHaveText("Could not load videos from this Invidious instance.");
   await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
   await expect(host).toBeEnabled();
-  await expect(searchButton).toBeEnabled();
 
   const title = page.getByLabel("Playlist title");
-  const entries = page.getByLabel("YouTube links or video IDs");
   await title.fill("Fallback Works");
   await entries.fill(VIDEO_A);
   await expect(page.getByLabel("Generated playlist link")).toHaveValue(
@@ -522,7 +500,6 @@ test("embedded trending shows loading and error retry states", async ({ page }) 
   await trendingButton.click();
   await expect(resultsStatus).toHaveText("Loading trending videos…");
   await expect(trendingButton).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Search", exact: true })).toBeDisabled();
 
   await expect(resultsStatus).toHaveText("Could not load videos from this Invidious instance.");
   const retryButton = page.getByRole("button", { name: "Retry trending" });
@@ -587,13 +564,11 @@ test("switching hosts cancels an in-flight search and ignores the stale response
 
   const host = page.getByLabel("Invidious instance");
   await expect(host).toBeEnabled();
-  const searchInput = page.getByLabel("Search videos");
-  const searchButton = page.getByRole("button", { name: "Search", exact: true });
   const resultsStatus = page.locator("#results-status");
   const results = page.getByRole("list", { name: "Video results" });
+  const entries = page.getByLabel("YouTube links or video IDs");
 
-  await searchInput.fill("lofi");
-  await searchButton.click();
+  await entries.fill("lofi");
   await expect(resultsStatus).toHaveText("Searching…");
 
   await host.selectOption(BETA_URI);
@@ -601,13 +576,10 @@ test("switching hosts cancels an in-flight search and ignores the stale response
     "Switched Invidious instance. Search or browse to pick a video.",
   );
   await page.waitForTimeout(650);
-  await expect(resultsStatus).toHaveText(
-    "Search for videos or browse trending using the selected Invidious instance.",
-  );
-  await expect(results.getByRole("button")).toHaveCount(0);
+  await expect(results.getByRole("button", { name: /Beta Result Video/ })).toBeVisible();
+  await expect(results.getByRole("button", { name: /Alpha Lofi One/ })).toHaveCount(0);
   await expect(page.locator("#current-video-label")).toHaveText("No video selected");
   await expect(host).toHaveValue(BETA_URI);
-  await expect(searchButton).toBeEnabled();
   expect(alpha.getSearchCalls()).toBe(1);
 });
 
@@ -619,8 +591,7 @@ test("embedded player timeout shows fallback guidance and the YouTube link", asy
   await page.goto("/tools/playlist-builder/");
   await expect(page.getByLabel("Invidious instance")).toBeEnabled();
 
-  await page.getByLabel("Search videos").fill("lofi");
-  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByLabel("YouTube links or video IDs").fill("lofi");
   const result = page.getByRole("button", { name: /Alpha Lofi One/ });
   await expect(result).toBeVisible();
   await result.click();
@@ -650,8 +621,7 @@ test("embedded player errors show fallback guidance without breaking the manual 
   await page.goto("/tools/playlist-builder/");
   await expect(page.getByLabel("Invidious instance")).toBeEnabled();
 
-  await page.getByLabel("Search videos").fill("lofi");
-  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByLabel("YouTube links or video IDs").fill("lofi");
   const result = page.getByRole("button", { name: /Alpha Lofi One/ });
   await expect(result).toBeVisible();
   await result.click();
@@ -685,11 +655,8 @@ test("result list add button adds a video to the playlist and notifies", async (
   await page.goto("/tools/playlist-builder/");
   await expect(page.getByLabel("Invidious instance")).toBeEnabled();
 
-  const searchInput = page.getByLabel("Search videos");
-  const searchButton = page.getByRole("button", { name: "Search", exact: true });
   const results = page.getByRole("list", { name: "Video results" });
-  await searchInput.fill("lofi");
-  await searchButton.click();
+  await page.getByLabel("YouTube links or video IDs").fill("lofi");
 
   const addButton = results.getByRole("button", { name: `Add ${VIDEO_A} to playlist` });
   await expect(addButton).toBeVisible();
@@ -699,7 +666,7 @@ test("result list add button adds a video to the playlist and notifies", async (
     '"Alpha Lofi One" added to playlist.',
   );
   await expect(page.getByLabel("YouTube links or video IDs")).toHaveValue(
-    `https://www.youtube.com/watch?v=${VIDEO_A}`,
+    `lofi\nhttps://www.youtube.com/watch?v=${VIDEO_A}`,
   );
   await expect(page.locator("#playlist-count")).toHaveText("Playlist size: 1 video");
 });
@@ -711,12 +678,8 @@ test("multiple search terms create tabs named by each term", async ({ page }) =>
   await page.goto("/tools/playlist-builder/");
   await expect(page.getByLabel("Invidious instance")).toBeEnabled();
 
-  const searchInput = page.getByLabel("Search videos");
-  const searchButton = page.getByRole("button", { name: "Search", exact: true });
   const results = page.getByRole("list", { name: "Video results" });
-
-  await searchInput.fill("lofi\nboom");
-  await searchButton.click();
+  await page.getByLabel("YouTube links or video IDs").fill("lofi\nboom");
 
   const tabLofi = page.getByRole("tab", { name: "lofi" });
   const tabBoom = page.getByRole("tab", { name: "boom" });

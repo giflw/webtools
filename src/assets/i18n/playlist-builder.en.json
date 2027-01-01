@@ -24,7 +24,7 @@
     "open": "Open on YouTube"
   },
   "message": {
-    "help": "The message is built from the unrecognized search terms and the generated playlist link.",
+    "help": "The message lists each video title on its own line, followed by a blank line and the generated playlist link.",
     "copy": "Copy message"
   },
   "embedded": {
@@ -33,10 +33,6 @@
     "hostLabel": "Invidious instance",
     "hostPlaceholder": "Loading instances…",
     "retryInstances": "Retry loading instances",
-    "searchFormLabel": "Search Invidious videos",
-    "searchLabel": "Search videos",
-    "searchPlaceholder": "Enter search terms, one per line",
-    "search": "Search",
     "trending": "Browse trending",
     "resultsHeading": "Results",
     "retryResults": "Retry search",
@@ -48,5 +44,13 @@
     "currentNone": "No video selected",
     "addCurrent": "Add current video to playlist",
     "openCurrent": "Open current video on YouTube"
+  },
+  "share": {
+    "button": "Share",
+    "optionsLabel": "Share options",
+    "copy": "Copy",
+    "whatsapp": "WhatsApp",
+    "telegram": "Telegram",
+    "email": "Email"
   }
 }

@@ -2,7 +2,6 @@ import {
   VIDEO_ID_PATTERN,
   buildYouTubeWatchUrl,
 } from "./lib/youtube.js";
-import { createMessage } from "./lib/message.js";
 import {
   PLAYLIST_ERRORS,
   derivePlaylistDraft,
@@ -15,6 +14,7 @@ import {
   searchVideos,
   selectDefaultInstance,
 } from "./lib/invidious.js";
+import { buildShareMessage, buildShareTargets } from "./lib/share.js";
 
 const PLAYER_LOAD_TIMEOUT_MS = 5000;
 
@@ -40,6 +40,14 @@ const messageElement = document.querySelector("#message");
 const messageText = document.querySelector("#message-text");
 const copyMessageButton = document.querySelector("#copy-message");
 const playlistStatus = document.querySelector("#playlist-status");
+const shareControl = document.querySelector("#share-control");
+const shareButton = document.querySelector("#share-button");
+const shareMenu = document.querySelector("#share-menu");
+const shareCopy = document.querySelector("#share-copy");
+const shareWhatsapp = document.querySelector("#share-whatsapp");
+const shareTelegram = document.querySelector("#share-telegram");
+const shareEmail = document.querySelector("#share-email");
+const videoTitles = new Map();
 
 const embeddedPanel = document.querySelector("#embedded-panel");
 const hostSelect = document.querySelector("#invidious-host");
@@ -47,9 +55,6 @@ const instancesStatus = document.querySelector("#instances-status");
 const instancesError = document.querySelector("#instances-error");
 const instancesErrorText = document.querySelector("#instances-error-text");
 const retryInstancesButton = document.querySelector("#retry-instances");
-const searchForm = document.querySelector("#invidious-search-form");
-const searchInput = document.querySelector("#invidious-search");
-const searchButton = document.querySelector("#search-button");
 const trendingButton = document.querySelector("#trending-button");
 const resultsStatus = document.querySelector("#results-status");
 const resultsList = document.querySelector("#video-results");
@@ -188,15 +193,89 @@ function renderPlaylist() {
 
 function updateMessage() {
   if (!messageElement || !messageText) return;
-  const terms = derivedSearchTerms();
   const link = draft.playlistUrl || playlistUrlInput.value;
-  const message = createMessage(terms, link);
+  const message = buildShareMessage(draft.validVideoIds, videoTitles, link);
   messageText.textContent = message;
   if (message) {
     messageElement.hidden = false;
   } else {
     messageElement.hidden = true;
   }
+  if (shareControl) shareControl.hidden = !message;
+  if (message && shareWhatsapp && shareTelegram && shareEmail) {
+    const targets = buildShareTargets(message, playlistState.title || "YouTube Playlist");
+    shareWhatsapp.setAttribute("href", targets.whatsapp);
+    shareTelegram.setAttribute("href", targets.telegram);
+    shareEmail.setAttribute("href", targets.email);
+  }
+  if (!message) setShareOpen(false);
+}
+
+function setShareOpen(open) {
+  if (!shareButton || !shareMenu) return;
+  shareButton.setAttribute("aria-expanded", String(open));
+  shareMenu.hidden = !open;
+}
+
+if (shareButton) {
+  shareButton.addEventListener("click", () => {
+    const isOpen = shareButton.getAttribute("aria-expanded") === "true";
+    setShareOpen(!isOpen);
+  });
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && shareMenu && !shareMenu.hidden) {
+    setShareOpen(false);
+    shareButton?.focus();
+  }
+});
+
+document.addEventListener("click", (event) => {
+  if (shareMenu && !shareMenu.hidden && shareControl && !shareControl.contains(event.target)) {
+    setShareOpen(false);
+  }
+});
+
+if (shareCopy) {
+  shareCopy.addEventListener("click", async () => {
+    setShareOpen(false);
+    const message = messageText?.textContent;
+    if (!message) return;
+    try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+        throw new Error("Clipboard API unavailable");
+      }
+      await navigator.clipboard.writeText(message);
+      playlistStatus.textContent = "Message copied.";
+    } catch {
+      let copied = false;
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = message;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          copied = Boolean(document.execCommand && document.execCommand("copy"));
+        } finally {
+          textarea.remove();
+        }
+      } catch {
+        copied = false;
+      }
+      playlistStatus.textContent = copied
+        ? "Message copied."
+        : "Could not copy automatically; select and copy the message manually.";
+    }
+    shareButton?.focus();
+  });
+}
+
+for (const link of [shareWhatsapp, shareTelegram, shareEmail]) {
+  link?.addEventListener("click", () => setShareOpen(false));
 }
 
 titleInput.addEventListener("input", () => {
@@ -224,6 +303,7 @@ clearButton.addEventListener("click", () => {
   playlistState.entriesText = "";
   playlistState.embeddedIds = [];
   playlistStatus.textContent = "";
+  videoTitles.clear();
   renderPlaylist();
   syncTermsFromEntries();
   titleInput.focus();
@@ -298,7 +378,6 @@ function updateBrowseButtons() {
   const hasHost =
     Boolean(embeddedState.selectedHost) && embeddedState.instancesStatus === "ready";
   const busy = embeddedState.resultsStatus === "loading";
-  searchButton.disabled = !hasHost || busy;
   trendingButton.disabled = !hasHost || busy;
 }
 
@@ -848,6 +927,14 @@ async function runTermSearches(terms) {
     if (generation !== termSearchGeneration) return;
     tab.resultsStatus = tab.resultsStatus || "empty";
   }
+
+  if (generation !== termSearchGeneration) return;
+  embeddedState.resultsStatus = embeddedState.searchTabs.some(
+    (tab) => tab.resultsStatus === "loading",
+  )
+    ? "loading"
+    : "ready";
+  updateBrowseButtons();
 }
 
 hostSelect.addEventListener("change", () => {
@@ -873,50 +960,6 @@ hostSelect.addEventListener("change", () => {
 
 retryInstancesButton.addEventListener("click", () => {
   loadInstances();
-});
-
-searchInput.addEventListener("input", () => {
-  embeddedState.searchQuery = searchInput.value;
-  updateMessage();
-});
-
-// Parse multi-line search: one term per line
-function parseSearchTerms(value) {
-  const lines = value.split(/\n/).map((l) => l.trim()).filter(Boolean);
-  return lines;
-}
-
-searchForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const queries = parseSearchTerms(searchInput.value);
-  if (queries.length === 0) {
-    resultsStatus.textContent = "Enter at least one search term, one per line.";
-    return;
-  }
-  if (!embeddedState.selectedHost) {
-    resultsStatus.textContent = "Select an Invidious instance first.";
-    return;
-  }
-
-  embeddedState.searchTabs = [];
-  embeddedState.results = [];
-  embeddedState.resultsStatus = "idle";
-  embeddedState.resultsError = null;
-  embeddedState.activeTabIndex = 0;
-
-  queries.forEach((term) => {
-    const tab = {
-      query: term,
-      results: [],
-      resultsStatus: "idle",
-      resultsError: null,
-    };
-    embeddedState.searchTabs.push(tab);
-  });
-
-  for (const tab of embeddedState.searchTabs) {
-    await runBrowse("search", tab.query, tab);
-  }
 });
 
 trendingButton.addEventListener("click", () => {
@@ -960,6 +1003,10 @@ function addVideoToPlaylist(video) {
   if (!watchUrl) {
     showNotification("Select a video first.");
     return;
+  }
+
+  if (typeof video.title === "string" && video.title.trim()) {
+    videoTitles.set(video.videoId, video.title.trim());
   }
 
   const currentText = playlistState.entriesText.trimEnd();

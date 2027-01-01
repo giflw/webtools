@@ -212,7 +212,68 @@ test("playlist form is keyboard operable and clear resets the draft", async ({ p
 
 const INSTANCES_URL = "https://api.invidious.io/instances.json?sort_by=type,users";
 
-test("message joins unrecognized lines line by line and appends the playlist link after a blank line, and Copy message copies it", async ({ page }) => {
+test("message lists video titles for each entry and appends the playlist link after a blank line, and Copy message copies it", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__clipboardText = null;
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          window.__clipboardText = text;
+        },
+      },
+    });
+  });
+
+  await page.route(INSTANCES_URL, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([["alpha.invidious.test", {
+        type: "https", uri: "https://alpha.invidious.test", api: true, cors: true,
+      }]]),
+    }),
+  );
+  await page.route("**/api/v1/search*", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([
+        { type: "video", videoId: ID_B, title: "Alpha Lofi One", author: "Channel", lengthSeconds: 60 },
+      ]),
+    }),
+  );
+
+  await page.goto("/tools/playlist-builder/");
+
+  const title = page.getByLabel("Playlist title");
+  const entries = page.getByLabel("YouTube links or video IDs");
+  await title.fill("Road Trip");
+  await entries.fill(["lofi", ID_A].join("\n"));
+
+  await expect(page.locator("#invidious-search-form")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Search", exact: true })).toHaveCount(0);
+
+  await page.getByRole("button", { name: `Add ${ID_B} to playlist` }).click();
+
+  const expectedLink = buildExpectedUrl([ID_A, ID_B], "Road Trip");
+  await expect(page.getByLabel("Generated playlist link")).toHaveValue(expectedLink);
+
+  const message = page.locator("#message");
+  await expect(message).toBeVisible();
+  expect(await message.locator("#message-text").textContent()).toBe(
+    `${ID_A}\nAlpha Lofi One\n\n${expectedLink}`,
+  );
+
+  const copyMessage = page.getByRole("button", { name: "Copy message" });
+  await copyMessage.click();
+  await expect(page.locator("#playlist-status")).toHaveText("Message copied.");
+  expect(await page.evaluate(() => window.__clipboardText)).toBe(
+    `${ID_A}\nAlpha Lofi One\n\n${expectedLink}`,
+  );
+});
+
+test("Share button reveals Copy, WhatsApp, Telegram, and Email and shares the video-title message", async ({ page }) => {
   await page.addInitScript(() => {
     window.__clipboardText = null;
     Object.defineProperty(navigator, "clipboard", {
@@ -229,21 +290,38 @@ test("message joins unrecognized lines line by line and appends the playlist lin
     route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
 
   await page.goto("/tools/playlist-builder/");
+  await expect(page.locator("#share-control")).toBeHidden();
 
-  const title = page.getByLabel("Playlist title");
-  const entries = page.getByLabel("YouTube links or video IDs");
-  await title.fill("Road Trip");
-  await entries.fill(["alpha", "beta", ID_A].join("\n"));
+  await page.getByLabel("Playlist title").fill("Road Trip");
+  await page.getByLabel("YouTube links or video IDs").fill(ID_A);
+  const expectedMessage = `${ID_A}\n\n${buildExpectedUrl([ID_A], "Road Trip")}`;
+  await expect(page.locator("#message-text")).toHaveText(expectedMessage);
 
-  const expectedLink = buildExpectedUrl([ID_A], "Road Trip");
-  const expectedMessage = `alpha\nbeta\n\n${expectedLink}`;
+  const shareButton = page.getByRole("button", { name: "Share" });
+  await expect(shareButton).toBeVisible();
+  await shareButton.click();
+  await expect(shareButton).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("button", { name: "Copy", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "WhatsApp" })).toHaveAttribute(
+    "href",
+    `https://wa.me/?text=${encodeURIComponent(expectedMessage)}`,
+  );
+  await expect(page.getByRole("link", { name: "Telegram" })).toHaveAttribute(
+    "href",
+    `https://t.me/share/url?text=${encodeURIComponent(expectedMessage)}`,
+  );
+  await expect(page.getByRole("link", { name: "Email" })).toHaveAttribute(
+    "href",
+    `mailto:?subject=${encodeURIComponent("Road Trip")}&body=${encodeURIComponent(expectedMessage)}`,
+  );
 
-  const message = page.locator("#message");
-  await expect(message).toBeVisible();
-  expect(await message.locator("#message-text").textContent()).toBe(expectedMessage);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#share-menu")).toBeHidden();
+  await expect(shareButton).toBeFocused();
 
-  const copyMessage = page.getByRole("button", { name: "Copy message" });
-  await copyMessage.click();
+  await shareButton.click();
+  await page.getByRole("button", { name: "Copy", exact: true }).click();
+  await expect(page.locator("#share-menu")).toBeHidden();
   await expect(page.locator("#playlist-status")).toHaveText("Message copied.");
   expect(await page.evaluate(() => window.__clipboardText)).toBe(expectedMessage);
 });

@@ -107,7 +107,15 @@ https://www.youtube.com/watch_videos?video_ids=<comma-separated IDs>&title=<URL-
 
 Opening it creates a temporary playlist on YouTube with the entered title and does not require sign-in or save a permanent playlist to the visitor's library. If the URL would exceed 2048 characters, generation is blocked with an explanation instead of producing a broken or truncated link.
 
-The tool also builds a message from the unrecognized lines in the playlist input (the Invidious search terms, one per line, separated by single newlines), then appends the current generated playlist link after a blank line. The message is shown on the page, and a **Copy message** button copies it to the clipboard (with a manual copy fallback).
+The tool also builds a message from each playlist entry's video title (one per line; video IDs
+or original text when a title is unknown), followed by a blank line and the current generated
+playlist link. The message is shown on the page, and a **Copy message** button copies it to the
+clipboard (with a manual copy fallback).
+
+A **Share** button next to the generated link/message reveals four options: **Copy**,
+**WhatsApp**, **Telegram**, and **Email**. Copy shares the exact video-title message; the other
+options open prefilled `wa.me`, `t.me/share/url`, or `mailto:` targets. No data is sent to any
+project-owned server.
 
 ## Embedded Invidious mode and fallbacks
 
@@ -118,7 +126,7 @@ Embedded browsing uses public Invidious instances instead of framing YouTube's f
 3. Searches via `GET {host}/api/v1/search?q=<query>&type=video` or browses `GET {host}/api/v1/trending?type=video` and lists normalized video results in the page.
 4. Plays the selected result in `{host}/embed/<videoId>` and tracks that current video in tool state.
 5. Adds the tracked current video to the playlist as a standard YouTube watch URL and updates the generated playlist link immediately.
-6. Automatically turns each unrecognized line in the playlist input into an Invidious search term (one line = one term, with a short debounce), giving each term its own results tab; results are never added automatically—the visitor selects a result to add.
+6. Automatically turns each unrecognized line in the playlist input into an Invidious search term (one line = one term, with a short debounce), giving each term its own results tab; there is no separate search term input in the Invidious block, and results are never added automatically—the visitor selects a result to add.
 7. Each result row has a **+** button that adds that video directly to the playlist, with notification feedback.
 
 If the official instance list, a selected instance's API, or the embedded player fails or is blocked, the page shows a clear error or fallback message with retry or instance-switching options, offers an **Open on YouTube** link, and keeps the manual playlist form fully usable. The player fallback note is shown near the player, and a load timeout surfaces a warning within 5 seconds.

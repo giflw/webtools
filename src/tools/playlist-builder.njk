@@ -60,10 +60,19 @@ scripts:
       </div>
     </div>
     <div id="message" class="message" hidden>
-      <p id="message-help" class="field-help" data-i18n="message.help">The message is built from the unrecognized search terms and the generated playlist link.</p>
+      <p id="message-help" class="field-help" data-i18n="message.help">The message lists each video title on its own line, followed by a blank line and the generated playlist link.</p>
       <pre id="message-text" class="message-text"></pre>
       <div class="form-actions">
         <button type="button" class="button primary" id="copy-message" data-i18n="message.copy">Copy message</button>
+      </div>
+    </div>
+    <div id="share-control" class="share-control" hidden>
+      <button type="button" class="button secondary" id="share-button" aria-expanded="false" aria-controls="share-menu" data-i18n="share.button">Share</button>
+      <div id="share-menu" class="share-menu" hidden role="group" aria-label="Share options" data-i18n-aria-label="share.optionsLabel">
+        <button type="button" id="share-copy" data-i18n="share.copy">Copy</button>
+        <a id="share-whatsapp" target="_blank" rel="noopener noreferrer" data-i18n="share.whatsapp">WhatsApp</a>
+        <a id="share-telegram" target="_blank" rel="noopener noreferrer" data-i18n="share.telegram">Telegram</a>
+        <a id="share-email" data-i18n="share.email">Email</a>
       </div>
     </div>
     <p id="playlist-status" class="status-message" role="status" aria-live="polite"></p>
@@ -95,16 +104,9 @@ scripts:
       <!-- Notification toast for playlist feedback -->
       <div id="playlist-notification" class="notification" role="alert" aria-live="polite" hidden></div>
 
-      <form id="invidious-search-form" class="embedded-search" role="search" aria-label="Search Invidious videos" data-i18n-aria-label="embedded.searchFormLabel">
-        <div class="field">
-          <label for="invidious-search" data-i18n="embedded.searchLabel">Search videos</label>
-          <textarea id="invidious-search" rows="3" autocomplete="off" placeholder="Enter search terms, one per line" data-i18n-placeholder="embedded.searchPlaceholder"></textarea>
-        </div>
-        <div class="form-actions">
-          <button type="submit" class="button primary" id="search-button" disabled data-i18n="embedded.search">Search</button>
-          <button type="button" class="button secondary" id="trending-button" disabled data-i18n="embedded.trending">Browse trending</button>
-        </div>
-      </form>
+      <div class="form-actions">
+        <button type="button" class="button secondary" id="trending-button" disabled data-i18n="embedded.trending">Browse trending</button>
+      </div>
 
       <div class="embedded-browser">
         <div class="embedded-results">
