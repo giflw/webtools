@@ -21,7 +21,9 @@
     "guidance": "Insira um título e pelo menos um vídeo para gerar um link de playlist.",
     "label": "Link da playlist gerada",
     "copy": "Copiar link da playlist",
-    "open": "Abrir no YouTube"
+    "open": "Abrir no YouTube",
+    "copyShort": "Copiar link",
+    "openShort": "Abrir"
   },
   "message": {
     "help": "A mensagem lista o título de cada vídeo em uma linha, seguida de uma linha em branco e do link da playlist gerada.",

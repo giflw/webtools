@@ -396,3 +396,60 @@ p {
   pointer-events: none;
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
 }
+
+/* Always show label even on small screens (for full-width/important buttons). */
+@media (max-width: 40rem) {
+  .has-icon.label-always .button-label,
+  .has-icon.label-always:hover .button-label,
+  .has-icon.label-always:focus-visible .button-label,
+  .has-icon.label-always:focus .button-label,
+  .has-icon.label-always:active .button-label {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    clip: auto !important;
+    white-space: nowrap !important;
+    transform: none !important;
+    background: transparent !important;
+    color: inherit !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    box-shadow: none !important;
+    pointer-events: auto !important;
+  }
+}
+
+/* Short label variant: show compact label on small screens. */
+.button-label-short {
+  display: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  .has-icon.label-short .button-label,
+  .has-icon.label-short:hover .button-label,
+  .has-icon.label-short:focus-visible .button-label,
+  .has-icon.label-short:focus .button-label,
+  .has-icon.label-short:active .button-label {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 1px, 1px) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    transform: none !important;
+    background: transparent !important;
+    color: inherit !important;
+    box-shadow: none !important;
+  }
+
+  .has-icon.label-short .button-label-short {
+    display: inline;
+  }
+}

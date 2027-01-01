@@ -32,7 +32,7 @@ scripts:
         <p id="playlist-entries-error" class="field-error" hidden></p>
       </div>
       <div class="form-actions">
-        <button type="button" class="has-icon button secondary" id="clear-playlist" data-i18n="form.clear"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10l-1 9H4L3 4Z"/><path d="M6 4V2h4v2M2 4h12"/></svg></span><span class="button-label">Clear playlist</span></button>
+        <button type="button" class="has-icon label-always button secondary" id="clear-playlist" data-i18n="form.clear"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10l-1 9H4L3 4Z"/><path d="M6 4V2h4v2M2 4h12"/></svg></span><span class="button-label">Clear playlist</span></button>
       </div>
     </form>
 
@@ -56,15 +56,15 @@ scripts:
         <input id="playlist-url" type="text" readonly>
       </div>
       <div class="form-actions">
-        <button type="button" class="has-icon button primary" id="copy-playlist" data-i18n="result.copy"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M11 5V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v8h2"/></svg></span><span class="button-label">Copy playlist link</span></button>
-        <a id="open-playlist" class="has-icon button secondary" target="_blank" rel="noopener noreferrer" hidden data-i18n="result.open"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9"/></svg></span><span class="button-label">Open on YouTube</span></a>
+        <button type="button" class="has-icon label-short button primary" id="copy-playlist" data-i18n="result.copy" data-i18n-short="result.copyShort"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M11 5V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v8h2"/></svg></span><span class="button-label">Copy playlist link</span><span class="button-label-short">Copy link</span></button>
+        <a id="open-playlist" class="has-icon label-short button secondary" target="_blank" rel="noopener noreferrer" hidden data-i18n="result.open" data-i18n-short="result.openShort"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9"/></svg></span><span class="button-label">Open on YouTube</span><span class="button-label-short">Open</span></a>
       </div>
     </div>
     <div id="message" class="message" hidden>
       <p id="message-help" class="field-help" data-i18n="message.help">The message lists each video title on its own line, followed by a blank line and the generated playlist link.</p>
       <pre id="message-text" class="message-text"></pre>
       <div class="form-actions">
-        <button type="button" class="has-icon button primary" id="copy-message" data-i18n="message.copy"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M11 5V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v8h2"/></svg></span><span class="button-label">Copy message</span></button>
+        <button type="button" class="has-icon label-always button primary" id="copy-message" data-i18n="message.copy"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M11 5V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v8h2"/></svg></span><span class="button-label">Copy message</span></button>
         <div id="share-control" class="share-control" hidden>
           <button type="button" class="has-icon button secondary" id="share-button" aria-expanded="false" aria-controls="share-menu" data-i18n="share.button"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4" cy="8" r="1.5"/><circle cx="12" cy="4" r="1.5"/><circle cx="12" cy="12" r="1.5"/><path d="m5.3 7.3 5.4-2.6m-5.4 4 5.4 2.6"/></svg></span><span class="button-label">Share</span></button>
           <div id="share-menu" class="share-menu" hidden role="group" aria-label="Share options" data-i18n-aria-label="share.optionsLabel">

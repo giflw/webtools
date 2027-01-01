@@ -99,6 +99,13 @@ export function applyTranslations(doc, bundles, scope, code) {
       }
     }
   }
+  for (const element of doc.querySelectorAll("[data-i18n-short]")) {
+    const key = element.getAttribute("data-i18n-short");
+    const short = element.querySelector(".button-label-short");
+    if (!short) continue;
+    const value = lookupKey(bundles, scope, code, key, short.textContent);
+    if (value !== undefined) short.textContent = value;
+  }
   for (const [attr, target] of [
     ["data-i18n-placeholder", "placeholder"],
     ["data-i18n-aria-label", "aria-label"],

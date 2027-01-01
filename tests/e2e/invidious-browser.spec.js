@@ -382,15 +382,10 @@ test("embedded mode handles empty query, empty results, errors with retry, and n
   await expect(results.locator(".result-button")).toHaveCount(0);
 
   await entries.fill("boom");
-  await expect(resultsStatus).toHaveText("Could not load videos from this Invidious instance.");
-  const retryButton = page.getByRole("button", { name: "Retry" });
-  await expect(retryButton).toBeVisible();
+  // Problematic instance auto-switches to next available host and retries.
+  await expect(host).toHaveValue(BETA_URI);
+  await expect(results.getByRole("button", { name: /Beta Result Video/ })).toBeVisible();
   await expect(iframe).toHaveCount(0);
-
-  await retryButton.click();
-  await expect(results.getByRole("button", { name: /Recovered Video/ })).toBeVisible();
-  await expect(retryButton).toBeHidden();
-  expect(alpha.getBoomCalls()).toBeGreaterThanOrEqual(2);
 });
 
 test("instance list failure falls back to static instances and keeps the manual playlist form usable", async ({ page }) => {

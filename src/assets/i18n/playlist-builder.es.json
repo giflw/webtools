@@ -21,7 +21,9 @@
     "guidance": "Introduce un título y al menos un vídeo para generar un enlace de lista de reproducción.",
     "label": "Enlace de la lista de reproducción generada",
     "copy": "Copiar enlace de la lista",
-    "open": "Abrir en YouTube"
+    "open": "Abrir en YouTube",
+    "copyShort": "Copiar enlace",
+    "openShort": "Abrir"
   },
   "message": {
     "help": "El mensaje lista el título de cada vídeo en su propia línea, seguido de una línea en blanco y del enlace de la lista de reproducción generada.",

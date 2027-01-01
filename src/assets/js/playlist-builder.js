@@ -21,7 +21,7 @@ import { closeTabByKey, selectOrCreateTab } from "./lib/search-tabs.js";
 const PLAYER_LOAD_TIMEOUT_MS = 5000;
 
 const ICONS = {
-  remove: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4 4 12"/></svg>',
+  remove: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4h10l-.8 8.5a1 1 0 0 1-1 .5H4.8a1 1 0 0 1-1-.5L3 4Z"/><path d="M6 4V2.5h4V4M2 4h12M6.5 7v4M9.5 7v4"/></svg>',
   search: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4"/><path d="m10 10 3 3"/></svg>',
   play: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.5 12.5 8 5 12.5z"/></svg>',
   stop: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1"/></svg>',
@@ -107,6 +107,16 @@ function closeResultTab(query) {
   renderResults();
 }
 
+function jumpToResults() {
+  const target = document.querySelector("#embedded-panel") || resultsList;
+  if (target && typeof target.scrollIntoView === "function") {
+    target.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  if (resultsList && typeof resultsList.focus === "function") {
+    // Keep focus on the button that triggered search when possible; scroll only.
+  }
+}
+
 function openEntrySearch(term) {
   const outcome = selectOrCreateTab(embeddedState.searchTabs, term);
   embeddedState.searchTabs = outcome.tabs;
@@ -118,6 +128,7 @@ function openEntrySearch(term) {
     tab.resultsError = "Select an Invidious instance first.";
     embeddedState.resultsStatus = "error";
     renderResults();
+    jumpToResults();
     return;
   }
   if (outcome.created) {
@@ -125,6 +136,7 @@ function openEntrySearch(term) {
   } else {
     renderResults();
   }
+  jumpToResults();
 }
 
 const embeddedPanel = document.querySelector("#embedded-panel");
@@ -1021,7 +1033,18 @@ function cancelResultsRequest() {
   }
 }
 
-async function runBrowse(mode, query = "", tab = null) {
+function pickNextInstance(excludeHost) {
+  const instances = Array.isArray(embeddedState.instances) ? embeddedState.instances : [];
+  if (instances.length < 2) return null;
+  const idx = instances.findIndex((i) => i.uri === excludeHost);
+  for (let step = 1; step <= instances.length; step++) {
+    const candidate = instances[(Math.max(idx, 0) + step) % instances.length];
+    if (candidate?.uri && candidate.uri !== excludeHost) return candidate;
+  }
+  return null;
+}
+
+async function runBrowse(mode, query = "", tab = null, triedHosts = [], autoSwitch = false) {
   const host = embeddedState.selectedHost;
   if (!host) return;
 
@@ -1071,6 +1094,18 @@ async function runBrowse(mode, query = "", tab = null) {
       controller.signal.aborted ||
       error?.code === "aborted"
     ) {
+      return;
+    }
+    const nextTried = [...new Set([...(triedHosts || []), host])];
+    const next = pickNextInstance(host);
+    const alreadyTriedNext = !next || nextTried.includes(next.uri);
+    if (autoSwitch && next && !alreadyTriedNext) {
+      embeddedState.selectedHost = next.uri;
+      if (hostSelect) hostSelect.value = next.uri;
+      renderInstances();
+      resultsStatus.textContent = "Instance unavailable. Switching to another instance…";
+      resultsStatus.classList.remove("is-error");
+      await runBrowse(mode, query, tab, nextTried, true);
       return;
     }
     if (tab) {
@@ -1161,7 +1196,7 @@ async function runTermSearches(terms) {
 
   for (const tab of embeddedState.searchTabs) {
     if (generation !== termSearchGeneration) return;
-    await runBrowse("search", tab.query, tab);
+    await runBrowse("search", tab.query, tab, [], true);
     if (generation !== termSearchGeneration) return;
     tab.resultsStatus = tab.resultsStatus || "empty";
   }
