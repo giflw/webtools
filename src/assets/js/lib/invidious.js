@@ -3,7 +3,7 @@ import { VIDEO_ID_PATTERN } from "./youtube.js";
 export { buildYouTubeWatchUrl } from "./youtube.js";
 
 export const INSTANCES_URL = "https://api.invidious.io/instances.json?sort_by=type,users";
-export const REQUEST_TIMEOUT_MS = 10_000;
+export const REQUEST_TIMEOUT_MS = 5_000;
 
 export class RequestError extends Error {
   constructor(message, code, options = {}) {
@@ -148,7 +148,18 @@ export function normalizeSearchResults(payload, baseUri = null) {
   const results = [];
   for (const item of payload) {
     if (!item || typeof item !== "object" || Array.isArray(item)) continue;
-    if (item.type !== "video") continue;
+
+    const rawType = item.type;
+    const normalizedType =
+      typeof rawType === "string" ? rawType.trim().toLowerCase() : "";
+    if (
+      rawType !== undefined &&
+      rawType !== null &&
+      (typeof rawType !== "string" ||
+        (normalizedType !== "" && !normalizedType.includes("video")))
+    ) {
+      continue;
+    }
 
     const videoId = typeof item.videoId === "string" ? item.videoId : "";
     if (!VIDEO_ID_PATTERN.test(videoId)) continue;
@@ -213,6 +224,12 @@ export async function fetchJson(
     try {
       return await response.json();
     } catch (error) {
+      if (timedOut) {
+        throw new RequestError("Request timed out.", "timeout", { cause: error });
+      }
+      if (controller.signal.aborted) {
+        throw new RequestError("Request was aborted.", "aborted", { cause: error });
+      }
       throw new RequestError("Response was not valid JSON.", "invalid-json", {
         cause: error,
       });

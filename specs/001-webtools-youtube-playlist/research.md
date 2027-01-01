@@ -53,7 +53,7 @@ All items that were open in the technical context are resolved. External service
 ## 4. Invidious Failure Handling
 
 - **Decision**:
-  - Apply a request timeout (10 seconds) with `AbortController` to instance-list, search, and trending requests.
+  - Apply a request timeout (5 seconds) with `AbortController` to instance-list, search, and trending requests.
   - Classify errors from network failure, timeout, non-2xx responses, invalid JSON, and malformed payloads. Show a visible error with a Retry action; keep the manual form usable.
   - Render loading, empty-results, and error states distinctly for the search/browse area.
   - For player failures, always show an "Open on YouTube" link for the current video and a note that another Invidious instance can be selected if the player does not load. Show a loaded/fallback state when the iframe fails to load or does not load within a reasonable timeout; do not hide the manual fallback.

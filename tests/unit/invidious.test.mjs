@@ -22,7 +22,7 @@ const ID_C = "M7lc1UVf-VE";
 
 test("constants expose the official instances endpoint and timeout", () => {
   assert.equal(INSTANCES_URL, "https://api.invidious.io/instances.json?sort_by=type,users");
-  assert.equal(REQUEST_TIMEOUT_MS, 10_000);
+  assert.equal(REQUEST_TIMEOUT_MS, 5_000);
 });
 
 test("normalizeInstances keeps only valid HTTPS entries, normalizes flags, and deduplicates", () => {
@@ -212,6 +212,27 @@ test("normalizeSearchResults filters non-video entries and safely normalizes fie
       author: 123,
       videoThumbnails: [{ url: "http://cdn.example/thumb.jpg" }],
     },
+    {
+      videoId: "M7lc1UVf-VF",
+      title: "Video without a type",
+      author: "No Type Author",
+    },
+    {
+      type: "videoRenderer",
+      videoId: "M7lc1UVf-VG",
+      title: "Equivalent video result",
+      author: "Renderer Author",
+    },
+    {
+      type: "Video",
+      videoId: "M7lc1UVf-VH",
+      title: "Case-insensitive video type",
+    },
+    {
+      type: "channel",
+      videoId: "M7lc1UVf-VI",
+      title: "Channel with a video-like id",
+    },
   ];
 
   assert.deepEqual(normalizeSearchResults(payload, "https://alpha.example/"), [
@@ -232,6 +253,24 @@ test("normalizeSearchResults filters non-video entries and safely normalizes fie
       title: "Third video",
       author: "",
       thumbnail: "http://cdn.example/thumb.jpg",
+    },
+    {
+      videoId: "M7lc1UVf-VF",
+      title: "Video without a type",
+      author: "No Type Author",
+      thumbnail: null,
+    },
+    {
+      videoId: "M7lc1UVf-VG",
+      title: "Equivalent video result",
+      author: "Renderer Author",
+      thumbnail: null,
+    },
+    {
+      videoId: "M7lc1UVf-VH",
+      title: "Case-insensitive video type",
+      author: "",
+      thumbnail: null,
     },
   ]);
   assert.deepEqual(normalizeSearchResults("nope"), []);
@@ -289,6 +328,47 @@ test("fetchJson classifies success, HTTP errors, invalid JSON, network errors, a
         }),
     }),
     (error) => error instanceof RequestError && error.code === "timeout",
+  );
+
+  await assert.rejects(
+    fetchJson("https://example.test/data", {
+      timeoutMs: 20,
+      fetchImpl: async (_url, options) => ({
+        ok: true,
+        status: 200,
+        json: () =>
+          new Promise((_resolve, reject) => {
+            options.signal.addEventListener("abort", () => {
+              const error = new Error("aborted");
+              error.name = "AbortError";
+              reject(error);
+            });
+          }),
+      }),
+    }),
+    (error) => error instanceof RequestError && error.code === "timeout",
+  );
+
+  const parseController = new AbortController();
+  await assert.rejects(
+    fetchJson("https://example.test/data", {
+      timeoutMs: 1000,
+      signal: parseController.signal,
+      fetchImpl: async (_url, options) => ({
+        ok: true,
+        status: 200,
+        json: () =>
+          new Promise((_resolve, reject) => {
+            options.signal.addEventListener("abort", () => {
+              const error = new Error("aborted");
+              error.name = "AbortError";
+              reject(error);
+            });
+            parseController.abort();
+          }),
+      }),
+    }),
+    (error) => error instanceof RequestError && error.code === "aborted",
   );
 
   const controller = new AbortController();

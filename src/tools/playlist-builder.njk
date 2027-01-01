@@ -19,12 +19,15 @@ scripts:
     <form id="playlist-form" novalidate>
       <div class="field">
         <label for="playlist-title">Playlist title</label>
-        <input id="playlist-title" name="title" type="text" autocomplete="off" required>
+        <input id="playlist-title" name="title" type="text" autocomplete="off" aria-describedby="playlist-title-error" aria-invalid="false" required>
+        <p id="playlist-title-error" class="field-error" hidden></p>
       </div>
       <div class="field">
         <label for="playlist-entries">YouTube links or video IDs</label>
-        <textarea id="playlist-entries" name="entries" rows="8" aria-describedby="playlist-entries-help" placeholder="https://www.youtube.com/watch?v=..."></textarea>
+        <textarea id="playlist-entries" name="entries" rows="8" aria-describedby="playlist-entries-help playlist-entries-error" aria-invalid="false" placeholder="https://www.youtube.com/watch?v=..."></textarea>
         <p id="playlist-entries-help" class="field-help">Enter one YouTube link or video ID per line, or separate entries with commas. Supports youtube.com watch links, youtu.be short links, Shorts, embed, live, and bare 11-character video IDs.</p>
+        <p id="playlist-count" class="playlist-count" role="status" aria-live="polite" aria-atomic="true">Playlist size: 0 videos</p>
+        <p id="playlist-entries-error" class="field-error" hidden></p>
       </div>
       <div class="form-actions">
         <button type="submit" class="button primary" id="generate-playlist">Generate playlist</button>
@@ -36,11 +39,11 @@ scripts:
       <h3>Check your playlist</h3>
       <ul id="playlist-errors-list"></ul>
     </div>
-    <div id="invalid-entries" class="entry-summary warning-summary" hidden>
+    <div id="invalid-entries" class="entry-summary warning-summary" role="status" aria-live="polite" aria-atomic="true" hidden>
       <h3>Invalid entries (excluded)</h3>
       <ul id="invalid-entries-list"></ul>
     </div>
-    <div id="duplicate-entries" class="entry-summary" hidden>
+    <div id="duplicate-entries" class="entry-summary" role="status" aria-live="polite" aria-atomic="true" hidden>
       <h3>Duplicate entries (ignored)</h3>
       <ul id="duplicate-entries-list"></ul>
     </div>
@@ -55,8 +58,19 @@ scripts:
         <input id="playlist-url" type="text" readonly>
       </div>
       <div class="form-actions">
+        <button type="button" id="open-playlist-in-iframe" class="button secondary">Open playlist in iframe</button>
         <button type="button" class="button primary" id="copy-playlist">Copy playlist link</button>
         <a id="open-playlist" class="button secondary" target="_blank" rel="noopener noreferrer" hidden>Open on YouTube</a>
+      </div>
+      <div id="playlist-preview" class="playlist-preview" hidden>
+        <iframe id="playlist-preview-frame" title="Generated playlist" src=""></iframe>
+      </div>
+    </div>
+    <div id="message" class="message" hidden>
+      <p id="message-help" class="field-help">The message is built from the search terms and the generated playlist link.</p>
+      <pre id="message-text" class="message-text"></pre>
+      <div class="form-actions">
+        <button type="button" class="button primary" id="copy-message">Copy message</button>
       </div>
     </div>
     <p id="playlist-status" class="status-message" role="status" aria-live="polite"></p>
@@ -87,10 +101,13 @@ scripts:
       </div>
     </div>
 
+    <!-- Notification toast for playlist feedback -->
+    <div id="playlist-notification" class="notification" role="alert" aria-live="polite" hidden></div>
+
     <form id="invidious-search-form" class="embedded-search" role="search" aria-label="Search Invidious videos">
       <div class="field">
         <label for="invidious-search">Search videos</label>
-        <input id="invidious-search" type="search" autocomplete="off" placeholder="Search for videos">
+        <textarea id="invidious-search" rows="3" autocomplete="off" placeholder="Enter search terms, one per line"></textarea>
       </div>
       <div class="form-actions">
         <button type="submit" class="button primary" id="search-button" disabled>Search</button>

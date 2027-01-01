@@ -7,7 +7,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: "http://localhost:8080",
+    baseURL: "http://localhost:9000",
     trace: "on-first-retry",
   },
   projects: [
@@ -18,7 +18,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "npm run serve",
-    url: "http://localhost:8080/",
+    url: "http://localhost:9000/",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

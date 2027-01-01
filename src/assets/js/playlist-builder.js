@@ -2,7 +2,9 @@ import {
   VIDEO_ID_PATTERN,
   buildYouTubeWatchUrl,
 } from "./lib/youtube.js";
+import { createMessage } from "./lib/message.js";
 import {
+  PLAYLIST_ERRORS,
   derivePlaylistDraft,
 } from "./lib/playlist-state.js";
 import {
@@ -17,7 +19,10 @@ import {
 const PLAYER_LOAD_TIMEOUT_MS = 5000;
 
 const titleInput = document.querySelector("#playlist-title");
+const titleError = document.querySelector("#playlist-title-error");
 const entriesInput = document.querySelector("#playlist-entries");
+const playlistCount = document.querySelector("#playlist-count");
+const entriesError = document.querySelector("#playlist-entries-error");
 const playlistForm = document.querySelector("#playlist-form");
 const clearButton = document.querySelector("#clear-playlist");
 const errorsSummary = document.querySelector("#playlist-errors");
@@ -32,6 +37,12 @@ const resultContent = document.querySelector("#result-content");
 const playlistUrlInput = document.querySelector("#playlist-url");
 const copyButton = document.querySelector("#copy-playlist");
 const openPlaylist = document.querySelector("#open-playlist");
+const openPlaylistInIframe = document.querySelector("#open-playlist-in-iframe");
+const playlistPreview = document.querySelector("#playlist-preview");
+const playlistPreviewFrame = document.querySelector("#playlist-preview-frame");
+const messageElement = document.querySelector("#message");
+const messageText = document.querySelector("#message-text");
+const copyMessageButton = document.querySelector("#copy-message");
 const playlistStatus = document.querySelector("#playlist-status");
 
 const embeddedToggle = document.querySelector("#embedded-toggle");
@@ -78,6 +89,8 @@ const embeddedState = {
   results: [],
   currentVideo: null,
   playerStatus: "idle",
+  searchTabs: [], // [{query, results, resultsStatus, resultsError}, ...]
+  activeTabIndex: -1, // -1 means showing all results together
 };
 
 let instancesRequestId = 0;
@@ -116,6 +129,11 @@ function renderPlaylist() {
     (entry) => `${entry.raw} — ${entry.reason}`,
   );
 
+  const playlistSize = draft.validVideoIds.length;
+  playlistCount.textContent = `Playlist size: ${playlistSize} ${
+    playlistSize === 1 ? "video" : "videos"
+  }`;
+
   const showBlockingErrors =
     draft.hasAttemptedGenerate && draft.validationErrors.length > 0;
   errorsList.replaceChildren();
@@ -128,6 +146,26 @@ function renderPlaylist() {
   }
   errorsSummary.hidden = !showBlockingErrors;
 
+  const titleInvalid =
+    showBlockingErrors &&
+    draft.validationErrors.includes(PLAYLIST_ERRORS.TITLE_REQUIRED);
+  const entryErrorMessages = showBlockingErrors
+    ? draft.validationErrors.filter(
+        (message) =>
+          message === PLAYLIST_ERRORS.NO_VALID_VIDEOS ||
+          message === PLAYLIST_ERRORS.URL_TOO_LONG,
+      )
+    : [];
+  const entriesInvalid = entryErrorMessages.length > 0;
+
+  titleInput.setAttribute("aria-invalid", String(titleInvalid));
+  titleError.textContent = titleInvalid ? PLAYLIST_ERRORS.TITLE_REQUIRED : "";
+  titleError.hidden = !titleInvalid;
+
+  entriesInput.setAttribute("aria-invalid", String(entriesInvalid));
+  entriesError.textContent = entryErrorMessages.join(" ");
+  entriesError.hidden = !entriesInvalid;
+
   if (draft.playlistUrl) {
     resultContent.hidden = false;
     resultGuidance.hidden = true;
@@ -135,6 +173,8 @@ function renderPlaylist() {
     copyButton.hidden = false;
     openPlaylist.href = draft.playlistUrl;
     openPlaylist.hidden = false;
+    openPlaylistInIframe.hidden = false;
+    playlistPreviewFrame.setAttribute("src", draft.playlistUrl);
   } else {
     resultContent.hidden = true;
     resultGuidance.hidden = false;
@@ -145,8 +185,31 @@ function renderPlaylist() {
     copyButton.hidden = true;
     openPlaylist.hidden = true;
     openPlaylist.removeAttribute("href");
+    openPlaylistInIframe.hidden = true;
+    playlistPreview.hidden = true;
+    playlistPreviewFrame.removeAttribute("src");
+  }
+  updateMessage();
+}
+
+function updateMessage() {
+  if (!messageElement || !messageText) return;
+  const terms = parseSearchTerms(searchInput.value);
+  const link = draft.playlistUrl || playlistUrlInput.value;
+  const message = createMessage(terms, link);
+  messageText.textContent = message;
+  if (message) {
+    messageElement.hidden = false;
+  } else {
+    messageElement.hidden = true;
   }
 }
+
+openPlaylistInIframe.addEventListener("click", () => {
+  if (!playlistUrlInput.value) return;
+  playlistPreview.hidden = false;
+  playlistPreviewFrame.setAttribute("src", playlistUrlInput.value);
+});
 
 titleInput.addEventListener("input", () => {
   playlistState.title = titleInput.value;
@@ -208,6 +271,39 @@ copyButton.addEventListener("click", async () => {
     playlistStatus.textContent = copied
       ? "Playlist link copied."
       : "Could not copy automatically; select and copy the link manually.";
+  }
+});
+
+copyMessageButton.addEventListener("click", async () => {
+  if (!messageText || !messageText.textContent) return;
+  const message = messageText.textContent;
+  try {
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+      throw new Error("Clipboard API unavailable");
+    }
+    await navigator.clipboard.writeText(message);
+    playlistStatus.textContent = "Message copied.";
+  } catch {
+    let copied = false;
+    try {
+      const textarea = document.createElement("textarea");
+      textarea.value = message;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        copied = Boolean(document.execCommand && document.execCommand("copy"));
+      } finally {
+        textarea.remove();
+      }
+    } catch {
+      copied = false;
+    }
+    playlistStatus.textContent = copied
+      ? "Message copied."
+      : "Could not copy automatically; select and copy the message manually.";
   }
 });
 
@@ -382,14 +478,71 @@ function renderResults() {
     embeddedState.resultsStatus === "loading" ? "true" : "false",
   );
 
-  if (embeddedState.resultsStatus === "idle") {
-    resultsStatus.textContent =
-      "Search for videos or browse trending using the selected Invidious instance.";
+  // If we have tabs, render tab bar
+  if (embeddedState.searchTabs.length > 0) {
+    const tabsContainer = document.createElement("div");
+    tabsContainer.className = "search-tabs";
+    tabsContainer.setAttribute("role", "tablist");
+    tabsContainer.setAttribute("aria-label", "Search result tabs");
+
+    const allButton = document.createElement("button");
+    allButton.setAttribute("role", "tab");
+    allButton.setAttribute("aria-selected", String(embeddedState.activeTabIndex === -1));
+    allButton.textContent = "All";
+    allButton.addEventListener("click", () => {
+      embeddedState.activeTabIndex = -1;
+      renderResults();
+    });
+    tabsContainer.append(allButton);
+
+    embeddedState.searchTabs.forEach((tab, index) => {
+      const tabButton = document.createElement("button");
+      tabButton.setAttribute("role", "tab");
+      tabButton.setAttribute("aria-selected", String(embeddedState.activeTabIndex === index));
+      tabButton.textContent = tab.query;
+      tabButton.addEventListener("click", () => {
+        embeddedState.activeTabIndex = index;
+        renderResults();
+      });
+      tabsContainer.append(tabButton);
+    });
+
+    resultsList.append(tabsContainer);
+  }
+
+  // Determine which results to show
+  let resultsToShow = [];
+  let statusToShow = "idle";
+  let errorToShow = null;
+  let activeTab = null;
+
+  if (embeddedState.activeTabIndex >= 0 && embeddedState.searchTabs[embeddedState.activeTabIndex]) {
+    activeTab = embeddedState.searchTabs[embeddedState.activeTabIndex];
+    resultsToShow = activeTab.results || [];
+    statusToShow = activeTab.resultsStatus || "idle";
+    errorToShow = activeTab.resultsError || null;
+    const tabHeader = document.createElement("h4");
+    tabHeader.textContent = `Results for: ${activeTab.query}`;
+    resultsList.append(tabHeader);
+  } else {
+    resultsToShow = embeddedState.results;
+    statusToShow = embeddedState.resultsStatus;
+    errorToShow = embeddedState.resultsError;
+  }
+
+  // Show status message
+  if (statusToShow === "idle") {
+    if (embeddedState.searchTabs.length === 0) {
+      resultsStatus.textContent =
+        "Search for videos or browse trending using the selected Invidious instance.";
+    } else {
+      resultsStatus.textContent = "";
+    }
     updateBrowseButtons();
     return;
   }
 
-  if (embeddedState.resultsStatus === "loading") {
+  if (statusToShow === "loading") {
     resultsStatus.textContent =
       embeddedState.browseMode === "trending"
         ? "Loading trending videos…"
@@ -398,28 +551,33 @@ function renderResults() {
     return;
   }
 
-  if (embeddedState.resultsStatus === "empty") {
+  if (statusToShow === "empty") {
     resultsStatus.textContent = "No videos found.";
     updateBrowseButtons();
     return;
   }
 
-  if (embeddedState.resultsStatus === "error") {
+  if (statusToShow === "error") {
     resultsStatus.textContent =
-      embeddedState.resultsError ||
-      "Could not load videos from this Invidious instance.";
+      errorToShow || "Could not load videos from this Invidious instance.";
     resultsStatus.classList.add("is-error");
-    retryResultsButton.textContent =
-      embeddedState.browseMode === "trending" ? "Retry trending" : "Retry search";
-    retryResultsButton.hidden = false;
+    if (activeTab) {
+      retryResultsButton.textContent = "Retry";
+      retryResultsButton.hidden = false;
+      retryResultsButton.onclick = () => retryTab(activeTab);
+    } else {
+      retryResultsButton.textContent =
+        embeddedState.browseMode === "trending" ? "Retry trending" : "Retry search";
+      retryResultsButton.hidden = false;
+    }
     updateBrowseButtons();
     return;
   }
 
-  const count = embeddedState.results.length;
+  const count = resultsToShow.length;
   resultsStatus.textContent = `Loaded ${count} ${count === 1 ? "video" : "videos"}.`;
 
-  for (const result of embeddedState.results) {
+  for (const result of resultsToShow) {
     const li = document.createElement("li");
     li.className = "video-result";
 
@@ -464,9 +622,63 @@ function renderResults() {
 
     button.addEventListener("click", () => selectVideo(result));
     li.append(button);
+
+    // Add "+" button to add directly to playlist
+    const addButton = document.createElement("button");
+    addButton.type = "button";
+    addButton.className = "result-add-button";
+    addButton.textContent = "+";
+    addButton.setAttribute("aria-label", `Add ${result.videoId} to playlist`);
+    const isAlreadyInPlaylist = embeddedState.embeddedIds?.includes(result.videoId) ||
+      (draft && draft.entries.some((entry) => entry.videoId === result.videoId));
+    addButton.disabled = isAlreadyInPlaylist;
+    addButton.addEventListener("click", (e) => {
+      e.stopPropagation();
+      addVideoToPlaylist(result);
+    });
+    li.append(addButton);
+
     resultsList.append(li);
   }
   updateBrowseButtons();
+}
+
+function retryTab(tab) {
+  const host = embeddedState.selectedHost;
+  if (!host) return;
+  if (resultsController) resultsController.abort();
+  const controller = new AbortController();
+  resultsController = controller;
+  const requestId = ++resultsRequestId;
+
+  tab.results = [];
+  tab.resultsStatus = "loading";
+  tab.resultsError = null;
+  renderResults();
+
+  (async () => {
+    try {
+      const results = await searchVideos(host, tab.query, { signal: controller.signal });
+      if (requestId !== resultsRequestId || controller.signal.aborted) return;
+      resultsController = null;
+      tab.results = results;
+      tab.resultsStatus = results.length === 0 ? "empty" : "ready";
+      tab.resultsError = null;
+    } catch (error) {
+      if (
+        requestId !== resultsRequestId ||
+        controller.signal.aborted ||
+        error?.code === "aborted"
+      ) {
+        return;
+      }
+      resultsController = null;
+      tab.results = [];
+      tab.resultsStatus = "error";
+      tab.resultsError = "Could not load videos from this Invidious instance.";
+    }
+    renderResults();
+  })();
 }
 
 function selectVideo(result) {
@@ -521,20 +733,26 @@ function cancelResultsRequest() {
   }
 }
 
-async function runBrowse(mode, query = "") {
+async function runBrowse(mode, query = "", tab = null) {
   const host = embeddedState.selectedHost;
   if (!host) return;
 
-  if (resultsController) resultsController.abort();
   const controller = new AbortController();
-  resultsController = controller;
   const requestId = ++resultsRequestId;
 
-  embeddedState.browseMode = mode;
-  if (mode === "search") embeddedState.searchQuery = query;
-  embeddedState.results = [];
-  embeddedState.resultsStatus = "loading";
-  embeddedState.resultsError = null;
+  // If searching for a specific tab, use that tab's state
+  const targetState = tab || embeddedState;
+  if (tab) {
+    tab.results = [];
+    tab.resultsStatus = "loading";
+    tab.resultsError = null;
+  } else {
+    embeddedState.browseMode = mode;
+    if (mode === "search") embeddedState.searchQuery = query;
+    embeddedState.results = [];
+    embeddedState.resultsStatus = "loading";
+    embeddedState.resultsError = null;
+  }
   renderResults();
 
   try {
@@ -544,11 +762,16 @@ async function runBrowse(mode, query = "") {
         : await fetchTrendingVideos(host, { signal: controller.signal });
 
     if (requestId !== resultsRequestId || controller.signal.aborted) return;
-    resultsController = null;
 
-    embeddedState.results = results;
-    embeddedState.resultsStatus = results.length === 0 ? "empty" : "ready";
-    embeddedState.resultsError = null;
+    if (tab) {
+      tab.results = results;
+      tab.resultsStatus = results.length === 0 ? "empty" : "ready";
+      tab.resultsError = null;
+    } else {
+      embeddedState.results = results;
+      embeddedState.resultsStatus = results.length === 0 ? "empty" : "ready";
+      embeddedState.resultsError = null;
+    }
   } catch (error) {
     if (
       requestId !== resultsRequestId ||
@@ -557,12 +780,17 @@ async function runBrowse(mode, query = "") {
     ) {
       return;
     }
-    resultsController = null;
-    embeddedState.results = [];
-    embeddedState.resultsStatus = "error";
-    embeddedState.resultsError =
-      "Could not load videos from this Invidious instance.";
-    clearCurrentVideo();
+    if (tab) {
+      tab.results = [];
+      tab.resultsStatus = "error";
+      tab.resultsError = "Could not load videos from this Invidious instance.";
+    } else {
+      embeddedState.results = [];
+      embeddedState.resultsStatus = "error";
+      embeddedState.resultsError =
+        "Could not load videos from this Invidious instance.";
+      clearCurrentVideo();
+    }
   }
 
   renderResults();
@@ -592,6 +820,8 @@ hostSelect.addEventListener("change", () => {
   embeddedState.resultsStatus = "idle";
   embeddedState.resultsError = null;
   embeddedState.browseMode = "idle";
+  embeddedState.searchTabs = [];
+  embeddedState.activeTabIndex = -1;
   renderResults();
   renderCurrentVideo();
   updateBrowseButtons();
@@ -605,25 +835,51 @@ retryInstancesButton.addEventListener("click", () => {
 
 searchInput.addEventListener("input", () => {
   embeddedState.searchQuery = searchInput.value;
+  updateMessage();
 });
 
-searchForm.addEventListener("submit", (event) => {
+// Parse multi-line search: one term per line
+function parseSearchTerms(value) {
+  const lines = value.split(/\n/).map((l) => l.trim()).filter(Boolean);
+  return lines;
+}
+
+searchForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  embeddedState.searchQuery = searchInput.value;
-  const query = searchInput.value.trim();
-  if (!query) {
-    resultsStatus.textContent = "Enter a search term.";
+  const queries = parseSearchTerms(searchInput.value);
+  if (queries.length === 0) {
+    resultsStatus.textContent = "Enter at least one search term, one per line.";
     return;
   }
   if (!embeddedState.selectedHost) {
     resultsStatus.textContent = "Select an Invidious instance first.";
     return;
   }
-  runBrowse("search", query);
+
+  embeddedState.searchTabs = [];
+  embeddedState.results = [];
+  embeddedState.resultsStatus = "idle";
+  embeddedState.resultsError = null;
+  embeddedState.activeTabIndex = 0;
+
+  queries.forEach((term) => {
+    const tab = {
+      query: term,
+      results: [],
+      resultsStatus: "idle",
+      resultsError: null,
+    };
+    embeddedState.searchTabs.push(tab);
+  });
+
+  for (const tab of embeddedState.searchTabs) {
+    await runBrowse("search", tab.query, tab);
+  }
 });
 
 trendingButton.addEventListener("click", () => {
   if (!embeddedState.selectedHost) return;
+  embeddedState.activeTabIndex = -1;
   runBrowse("trending");
 });
 
@@ -631,14 +887,16 @@ retryResultsButton.addEventListener("click", () => {
   if (embeddedState.browseMode === "trending") {
     runBrowse("trending");
   } else {
-    runBrowse("search", embeddedState.searchQuery.trim());
+    // Retry all active search tabs
+    embeddedState.searchTabs.forEach((tab) => {
+      runBrowse("search", tab.query);
+    });
   }
 });
 
-addCurrentButton.addEventListener("click", () => {
-  const video = embeddedState.currentVideo;
+function addVideoToPlaylist(video) {
   if (!video || !VIDEO_ID_PATTERN.test(video.videoId)) {
-    embeddedStatus.textContent = "Select a video first.";
+    showNotification("Select a video first.");
     return;
   }
 
@@ -652,13 +910,13 @@ addCurrentButton.addEventListener("click", () => {
   });
 
   if (draft.entries.some((entry) => entry.videoId === video.videoId)) {
-    embeddedStatus.textContent = "That video is already in the playlist.";
+    showNotification("That video is already in the playlist.");
     return;
   }
 
   const watchUrl = buildYouTubeWatchUrl(video.videoId);
   if (!watchUrl) {
-    embeddedStatus.textContent = "Select a video first.";
+    showNotification("Select a video first.");
     return;
   }
 
@@ -670,7 +928,26 @@ addCurrentButton.addEventListener("click", () => {
   playlistState.hasAttemptedGenerate = true;
   entriesInput.value = playlistState.entriesText;
   renderPlaylist();
-  embeddedStatus.textContent = "Video added to playlist.";
+  showNotification(`"${video.title}" added to playlist.`);
+}
+
+function showNotification(message) {
+  const notification = document.getElementById("playlist-notification");
+  if (!notification) return;
+  notification.textContent = message;
+  notification.hidden = false;
+  notification.classList.remove("notification-hidden");
+  clearTimeout(notification._hideTimer);
+  notification._hideTimer = setTimeout(() => {
+    notification.classList.add("notification-hidden");
+    setTimeout(() => {
+      notification.hidden = true;
+    }, 300);
+  }, 3000);
+}
+
+addCurrentButton.addEventListener("click", () => {
+  addVideoToPlaylist(embeddedState.currentVideo);
 });
 
 playerIframe.addEventListener("load", () => {
@@ -682,11 +959,13 @@ playerIframe.addEventListener("load", () => {
   }
   clearPlayerTimer();
   embeddedState.playerStatus = "ready";
-  playerStatus.textContent = "Video loaded in the embedded player.";
+  playerStatus.textContent =
+    "The player frame finished loading. If the video does not play, try another Invidious instance or open the video on YouTube.";
 });
 
 playerIframe.addEventListener("error", () => {
   if (!embeddedState.currentVideo) return;
+  clearPlayerTimer();
   embeddedState.playerStatus = "warning";
   playerStatus.textContent =
     "The embedded player may not have loaded. Try another Invidious instance or open the video on YouTube.";

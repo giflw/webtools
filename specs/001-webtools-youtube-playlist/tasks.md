@@ -31,7 +31,7 @@ description: "Task list for Webtools Catalog and YouTube Playlist Builder"
 - [X] T001 Create the npm project manifest and install dependencies in `package.json` and `package-lock.json` (Eleventy 3.2.0, Playwright 1.66.1, Node >= 22; scripts `build`, `serve`, `test:unit`, `test:e2e`, `test`)
 - [X] T002 [P] Add repository ignores for dependencies/build/test output in `.gitignore`
 - [X] T003 [P] Configure Eleventy in `eleventy.config.js` (input `src`, output `_site`, Nunjucks, passthrough assets, `pathPrefix` from `BASE_PATH` defaulting to `/`)
-- [X] T004 [P] Configure Playwright in `playwright.config.js` (Chromium, `tests/e2e` testDir, local Eleventy web server on port 8080, base URL `http://localhost:8080/`)
+- [X] T004 [P] Configure Playwright in `playwright.config.js` (Chromium, `tests/e2e` testDir, local Eleventy web server on port 9000, base URL `http://localhost:9000/`)
 
 ---
 
@@ -223,3 +223,15 @@ Task: "Extend src/assets/css/playlist-builder.css"
 - Keep user titles/entries in memory only; no storage, analytics, backend, or secrets.
 - Verify each story's tests fail before implementation and pass at its checkpoint.
 - Commit after each task or logical group; do not begin US2/US3 until the shared base layout/theme and tool page shell exist.
+
+---
+
+## Phase 7: Convergence
+
+- [X] T033 Reconcile the 10-second Invidious request timeout with SC-009's 5-second explanation requirement so hanging instance-list, search, and trending requests surface clear fallback guidance with retry/alternate-host/open-YouTube actions within 5 seconds (shorten the timeout or add early fallback messaging, updating affected contracts and tests as needed) per SC-009 (contradicts)
+- [X] T034 Extend `tests/e2e/invidious-browser.spec.js` with Playwright coverage for trending loading/empty/error/retry states, empty official instance-list error/retry, in-flight request cancellation on host switch, and player timeout/error fallback status required by T021, fixing any surfaced behavior gaps per T021 (partial)
+- [X] T035 Add ARIA live-region semantics for invalid and duplicate entry summaries and programmatically associate playlist validation/status messages with the relevant title and entries fields (for example `aria-describedby`/`aria-invalid`) in `src/tools/playlist-builder.njk` and `src/assets/js/playlist-builder.js`, with E2E assertions per FR-027 (partial)
+- [X] T036 Update `normalizeSearchResults` in `src/assets/js/lib/invidious.js` to accept equivalent video results with a valid 11-character `videoId` even when `type` is absent or not literally `"video"`, while still filtering non-video items, and add unit tests per FR-017 (partial)
+- [X] T037 Revise player status handling in `src/assets/js/playlist-builder.js` so iframe `load` does not claim playback success for cross-origin or blocked frames, keeping neutral fallback guidance and timeout/error warnings with E2E coverage per FR-023 (partial)
+- [X] T038 Fix `fetchJson` in `src/assets/js/lib/invidious.js` so aborts and timeouts occurring during response JSON parsing are classified as `aborted`/`timeout` rather than `invalid-json`, and add unit tests per T020 (partial)
+- [X] T039 Add a message built by `createMessage(parseSearchTerms(searchInput), playlist link)` and a **Copy message** button with clipboard and fallback support, shown on the tool page, with unit tests for `createMessage` and E2E coverage for the message and copy action per FR-028

@@ -125,6 +125,7 @@ On the playlist builder page, the visitor activates a button that opens embedded
 - **FR-025**: The site MUST NOT collect, transmit, or store user-entered titles or video lists on a server; embedded Invidious mode loads content directly from the selected public Invidious instance.
 - **FR-026**: Every page and tool control, including the Invidious host selector and search/browse controls, MUST be operable by keyboard and MUST remain usable on both mobile-width and desktop-width viewports.
 - **FR-027**: All form fields and selectors MUST have visible labels, and validation and status messages MUST be announced or otherwise made available to assistive technologies.
+- **FR-028**: The tool MUST build a message by joining the search terms with a blank line and then appending the current generated playlist link, MUST show the message, and MUST offer a button that copies the message to the clipboard.
 
 ### Key Entities
 

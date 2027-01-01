@@ -23,11 +23,11 @@ npx playwright install chromium
 
 ```bash
 npm run build   # Eleventy builds src/ into _site/
-npm run serve   # Eleventy dev server, default http://localhost:8080/
+npm run serve   # Eleventy dev server, default http://localhost:9000/
 ```
 
-- Open `http://localhost:8080/` for the catalog home page.
-- Open `http://localhost:8080/tools/playlist-builder/` for the first tool.
+- Open `http://localhost:9000/` for the catalog home page.
+- Open `http://localhost:9000/tools/playlist-builder/` for the first tool.
 - Build output is plain static files under `_site/`; no server runtime is required in production.
 - To preview the GitHub Pages project base path: `BASE_PATH=/webtools/ npm run build`, then serve `_site/` under a `/webtools/` prefix and confirm links/assets still resolve.
 

@@ -17,10 +17,10 @@ npx playwright install chromium
 npm run serve
 ```
 
-`npm run serve` starts Eleventy at `http://localhost:8080/`.
+`npm run serve` starts Eleventy at `http://localhost:9000/`.
 
-- Catalog: `http://localhost:8080/`
-- Playlist Builder: `http://localhost:8080/tools/playlist-builder/`
+- Catalog: `http://localhost:9000/`
+- Playlist Builder: `http://localhost:9000/tools/playlist-builder/`
 
 Build the static output into `_site/`:
 
@@ -104,6 +104,8 @@ https://www.youtube.com/watch_videos?video_ids=<comma-separated IDs>&title=<URL-
 
 Opening it creates a temporary playlist on YouTube with the entered title and does not require sign-in or save a permanent playlist to the visitor's library. If the URL would exceed 2048 characters, generation is blocked with an explanation instead of producing a broken or truncated link.
 
+The tool also builds a message from the search terms (one per line) joined with a blank line, then appends the current generated playlist link. The message is shown on the page, and a **Copy message** button copies it to the clipboard (with a manual copy fallback).
+
 ## Embedded Invidious mode and fallbacks
 
 Embedded browsing uses public Invidious instances instead of framing YouTube's full site (YouTube blocks framing, and cross-origin iframe URLs cannot be read). The tool:
@@ -113,7 +115,11 @@ Embedded browsing uses public Invidious instances instead of framing YouTube's f
 3. Searches via `GET {host}/api/v1/search?q=<query>&type=video` or browses `GET {host}/api/v1/trending?type=video` and lists normalized video results in the page.
 4. Plays the selected result in `{host}/embed/<videoId>` and tracks that current video in tool state.
 5. Adds the tracked current video to the playlist as a standard YouTube watch URL and updates the generated playlist link immediately.
+6. Accepts multiple search terms, one per line; each term gets its own results tab.
+7. Each result row has a **+** button that adds that video directly to the playlist, with notification feedback.
 
 If the official instance list, a selected instance's API, or the embedded player fails or is blocked, the page shows a clear error or fallback message with retry or instance-switching options, offers an **Open on YouTube** link, and keeps the manual playlist form fully usable. The player fallback note is shown near the player, and a load timeout surfaces a warning within 5 seconds.
+
+The generated playlist result also provides an **Open playlist in iframe** button, which shows the current playlist URL in an iframe inside the result panel.
 
 State is session-only and in memory: closing/reopening embedded mode preserves the selected host, search results, current video, playlist title, entries, and generated link; reloading the page resets everything. No titles or video lists are sent anywhere except the visitor's own browser requests to `api.invidious.io`, the selected Invidious instance, and links the visitor chooses to open on YouTube.

@@ -10,13 +10,34 @@ test("playlist form shows labelled controls, help text, and neutral initial stat
   await page.goto("/tools/playlist-builder/");
 
   await expect(page.getByRole("heading", { level: 1, name: "YouTube Playlist Builder" })).toBeVisible();
-  await expect(page.getByLabel("Playlist title")).toBeVisible();
+  const title = page.getByLabel("Playlist title");
+  await expect(title).toBeVisible();
+  await expect(title).toHaveAttribute("aria-describedby", "playlist-title-error");
+  await expect(title).toHaveAttribute("aria-invalid", "false");
   const entries = page.getByLabel("YouTube links or video IDs");
   await expect(entries).toBeVisible();
-  await expect(entries).toHaveAttribute("aria-describedby", "playlist-entries-help");
+  await expect(entries).toHaveAttribute(
+    "aria-describedby",
+    "playlist-entries-help playlist-entries-error",
+  );
+  await expect(entries).toHaveAttribute("aria-invalid", "false");
+  await expect(page.locator("#playlist-title-error")).toBeHidden();
+  await expect(page.locator("#playlist-entries-error")).toBeHidden();
   await expect(page.locator("#playlist-entries-help")).toContainText(/one YouTube link or video ID per line/i);
   await expect(page.locator("#playlist-entries-help")).toContainText(/commas/i);
   await expect(page.locator("#playlist-entries-help")).toContainText(/Shorts/i);
+  const playlistCount = page.locator("#playlist-count");
+  await expect(playlistCount).toHaveText("Playlist size: 0 videos");
+  await expect(playlistCount).toHaveAttribute("role", "status");
+
+  const invalidSummary = page.locator("#invalid-entries");
+  await expect(invalidSummary).toHaveAttribute("role", "status");
+  await expect(invalidSummary).toHaveAttribute("aria-live", "polite");
+  await expect(invalidSummary).toHaveAttribute("aria-atomic", "true");
+  const duplicateSummary = page.locator("#duplicate-entries");
+  await expect(duplicateSummary).toHaveAttribute("role", "status");
+  await expect(duplicateSummary).toHaveAttribute("aria-live", "polite");
+  await expect(duplicateSummary).toHaveAttribute("aria-atomic", "true");
 
   await expect(page.locator("#result-guidance")).toHaveText(
     "Enter a title and at least one video to generate a playlist link.",
@@ -24,6 +45,8 @@ test("playlist form shows labelled controls, help text, and neutral initial stat
   await expect(page.locator("#result-content")).toBeHidden();
   await expect(page.getByRole("button", { name: "Copy playlist link" })).toBeHidden();
   await expect(page.getByRole("link", { name: "Open on YouTube" })).toBeHidden();
+  await expect(page.locator("#message")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Copy message" })).toBeHidden();
   await expect(page.locator("#playlist-errors")).toBeHidden();
 });
 
@@ -62,6 +85,7 @@ test("manual form builds one playlist link live, reports invalid and duplicate e
   const expectedUrl = buildExpectedUrl([ID_A, ID_B], "Road Trip 🚗");
   await expect(playlistUrl).toBeVisible();
   await expect(playlistUrl).toHaveValue(expectedUrl);
+  await expect(page.locator("#playlist-count")).toHaveText("Playlist size: 2 videos");
 
   const invalidSummary = page.locator("#invalid-entries");
   await expect(invalidSummary).toBeVisible();
@@ -90,6 +114,13 @@ test("manual form builds one playlist link live, reports invalid and duplicate e
   await expect(openLink).toHaveAttribute("target", "_blank");
   expect(await openLink.getAttribute("rel")).toContain("noopener");
   expect(await openLink.getAttribute("rel")).toContain("noreferrer");
+
+  const openInIframe = page.getByRole("button", { name: "Open playlist in iframe" });
+  await expect(openInIframe).toBeVisible();
+  await openInIframe.click();
+  const preview = page.locator("#playlist-preview");
+  await expect(preview).toBeVisible();
+  await expect(page.locator("#playlist-preview-frame")).toHaveAttribute("src", expectedUrl);
 });
 
 test("manual form blocks missing title, no valid videos, and overlong links while preserving input", async ({
@@ -112,6 +143,11 @@ test("manual form blocks missing title, no valid videos, and overlong links whil
   await expect(errors).toBeVisible();
   await expect(errors).toHaveAttribute("role", "alert");
   await expect(errors).toContainText("Enter a playlist title.");
+  await expect(title).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#playlist-title-error")).toBeVisible();
+  await expect(page.locator("#playlist-title-error")).toHaveText("Enter a playlist title.");
+  await expect(entries).toHaveAttribute("aria-invalid", "false");
+  await expect(page.locator("#playlist-entries-error")).toBeHidden();
   await expect(page.locator("#result-content")).toBeHidden();
   await expect(page.getByRole("button", { name: "Copy playlist link" })).toBeHidden();
   await expect(page.getByRole("link", { name: "Open on YouTube" })).toBeHidden();
@@ -120,6 +156,13 @@ test("manual form blocks missing title, no valid videos, and overlong links whil
   await entries.fill("not-a-video-link");
   await generate.click();
   await expect(errors).toContainText("Add at least one valid YouTube link or video ID.");
+  await expect(title).toHaveAttribute("aria-invalid", "false");
+  await expect(page.locator("#playlist-title-error")).toBeHidden();
+  await expect(entries).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#playlist-entries-error")).toBeVisible();
+  await expect(page.locator("#playlist-entries-error")).toHaveText(
+    "Add at least one valid YouTube link or video ID.",
+  );
   await expect(page.locator("#invalid-entries")).toContainText("not-a-video-link");
   await expect(page.locator("#result-content")).toBeHidden();
 
@@ -128,6 +171,10 @@ test("manual form blocks missing title, no valid videos, and overlong links whil
   await entries.fill(ID_A);
   await generate.click();
   await expect(errors).toContainText("The playlist link is too long. Remove some videos or shorten the title.");
+  await expect(entries).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#playlist-entries-error")).toContainText(
+    "The playlist link is too long. Remove some videos or shorten the title.",
+  );
   await expect(page.locator("#result-content")).toBeHidden();
   await expect(title).toHaveValue(longTitle);
   await expect(entries).toHaveValue(ID_A);
@@ -150,13 +197,58 @@ test("manual form is keyboard operable and clear resets the draft", async ({ pag
   await page.keyboard.press("Enter");
 
   await expect(playlistUrl).toHaveValue(buildExpectedUrl([ID_A], "Keyboard Mix"));
+  await expect(page.locator("#playlist-count")).toHaveText("Playlist size: 1 video");
   await expect(page.locator("#playlist-result")).toBeFocused();
 
   await page.getByRole("button", { name: "Clear playlist" }).click();
   await expect(title).toHaveValue("");
   await expect(entries).toHaveValue("");
+  await expect(page.locator("#playlist-count")).toHaveText("Playlist size: 0 videos");
   await expect(page.locator("#result-content")).toBeHidden();
   await expect(page.locator("#result-guidance")).toBeVisible();
   await expect(page.locator("#playlist-errors")).toBeHidden();
   await expect(title).toBeFocused();
+});
+
+const INSTANCES_URL = "https://api.invidious.io/instances.json?sort_by=type,users";
+
+test("message joins search terms with a blank line and appends the playlist link, and Copy message copies it", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__clipboardText = null;
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          window.__clipboardText = text;
+        },
+      },
+    });
+  });
+
+  await page.route(INSTANCES_URL, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+
+  await page.goto("/tools/playlist-builder/");
+
+  await page.getByRole("button", { name: "Browse YouTube (Invidious)" }).click();
+  const searchInput = page.getByLabel("Search videos");
+  await expect(searchInput).toBeVisible();
+  await searchInput.fill("alpha\nbeta");
+
+  const title = page.getByLabel("Playlist title");
+  const entries = page.getByLabel("YouTube links or video IDs");
+  await title.fill("Road Trip");
+  await entries.fill(ID_A);
+
+  const expectedLink = buildExpectedUrl([ID_A], "Road Trip");
+  const expectedMessage = `alpha\n\nbeta\n\n${expectedLink}`;
+
+  const message = page.locator("#message");
+  await expect(message).toBeVisible();
+  expect(await message.locator("#message-text").textContent()).toBe(expectedMessage);
+
+  const copyMessage = page.getByRole("button", { name: "Copy message" });
+  await copyMessage.click();
+  await expect(page.locator("#playlist-status")).toHaveText("Message copied.");
+  expect(await page.evaluate(() => window.__clipboardText)).toBe(expectedMessage);
 });

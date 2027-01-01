@@ -85,6 +85,22 @@ The single in-memory playlist being built on the playlist builder page.
 - The playlist URL is recomputed whenever `entriesText` or `title` changes, or when embedded mode appends an entry, so it always reflects the current state (FR-012).
 - No persistence across reloads; all state resets.
 
+### Message
+
+The message shown on the tool page and offered for copying.
+
+| Field | Type | Description / Rules |
+|-------|------|---------------------|
+| `searchTerms` | `string[]` | Non-empty trimmed lines from the search textarea (`parseSearchTerms`) |
+| `parts` | `string[]` | Search terms, followed by the current playlist link when present |
+| `text` | `string` | `parts.join("\n\n")` |
+
+**Derivation rules**:
+- Search terms come from `parseSearchTerms(searchInput.value)`.
+- The playlist link is the current `playlistUrl` (draft) or the generated link input value.
+- The message is recomputed whenever the search input changes or the playlist link changes.
+- The message block is hidden when the message text is empty.
+
 ### State Transitions (playlist form)
 
 ```
@@ -148,7 +164,7 @@ In-memory state for the embedded browsing panel.
 
 **Embedded flow rules**:
 - Opening embedded mode triggers the official list fetch if it has not already been loaded; loading state is shown; failure offers retry.
-- Search requires a non-empty trimmed query; results request uses the selected host with a 10s timeout.
+- Search requires a non-empty trimmed query; results request uses the selected host with a 5s timeout.
 - "Browse trending" requests `/api/v1/trending?type=video` for the selected host.
 - Selecting a result sets `currentVideo`, sets `playerStatus = "loading"`, and sets the iframe `src` to `{selectedHost}/embed/{videoId}` (never arbitrary user input).
 - "Add current video" behavior:

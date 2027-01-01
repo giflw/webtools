@@ -32,7 +32,7 @@ All calls are made directly from the visitor's browser. No backend, proxy, API k
   - Deduplicate by normalized hostname; ignore malformed entries.
   - Map to `{ host, uri (no trailing slash), apiSupported, corsSupported, down }`; absent fields map to `null` (unknown), not false.
   - Preserve a stable ordering; default host prefers non-down HTTPS instances where `apiSupported !== false` and `corsSupported !== false`, then other non-down HTTPS instances, then any HTTPS instance.
-- **Timeout**: 10 seconds via `AbortController`.
+- **Timeout**: 5 seconds via `AbortController`.
 - **Failure handling**: show error + Retry in host selector area; keep manual playlist form usable; do not fabricate hosts. Empty/invalid filtered list is treated as an error state.
 - **Session caching**: keep loaded list and selected host in memory while the page session lives; refetch on page reload or explicit retry after failure.
 
@@ -45,7 +45,7 @@ All calls are made directly from the visitor's browser. No backend, proxy, API k
   - `author`: string (fallback empty)
   - `videoThumbnails`: optional array of `{ url, width, height }`; use a valid thumbnail URL when available
 - **Preconditions**: selected host exists; query after trim is non-empty (otherwise show validation, no fetch).
-- **Timeout**: 10 seconds; cancel in-flight requests on new search/host switch.
+- **Timeout**: 5 seconds; cancel in-flight requests on new search/host switch.
 - **Failure handling**: network/CORS error, timeout, non-2xx, invalid JSON → error state + Retry (re-run last mode/query); keep manual form; clear current-video selection if results no longer valid.
 - **Empty results**: `resultsStatus = "empty"` with visible "No videos found" message.
 
@@ -53,7 +53,7 @@ All calls are made directly from the visitor's browser. No backend, proxy, API k
 
 - **URL**: `https://<selected-host>/api/v1/trending?type=video`
 - **Response/mapping/failure handling**: same as search result normalization; used by "Browse trending".
-- **Timeout**: 10 seconds; cancellable on host switch.
+- **Timeout**: 5 seconds; cancellable on host switch.
 
 ## 4. Invidious Embedded Player
 
