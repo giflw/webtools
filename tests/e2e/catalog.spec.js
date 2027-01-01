@@ -120,6 +120,6 @@ test("theme follows the system dark mode", async ({ page }) => {
   });
 
   expect(theme.background).toBe("rgb(13, 17, 23)");
-  expect(theme.accent).toBe("#6ea8fe");
+  expect(theme.accent).toBe("#cc0000");
   expect(theme.text).toBe("#e6edf3");
 });

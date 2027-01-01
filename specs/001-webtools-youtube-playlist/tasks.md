@@ -235,3 +235,14 @@ Task: "Extend src/assets/css/playlist-builder.css"
 - [X] T037 Revise player status handling in `src/assets/js/playlist-builder.js` so iframe `load` does not claim playback success for cross-origin or blocked frames, keeping neutral fallback guidance and timeout/error warnings with E2E coverage per FR-023 (partial)
 - [X] T038 Fix `fetchJson` in `src/assets/js/lib/invidious.js` so aborts and timeouts occurring during response JSON parsing are classified as `aborted`/`timeout` rather than `invalid-json`, and add unit tests per T020 (partial)
 - [X] T039 Add a message built by `createMessage(parseSearchTerms(searchInput), playlist link)` (search terms on separate lines, then the playlist link after a blank line) and a **Copy message** button with clipboard and fallback support, shown on the tool page, with unit tests for `createMessage` and E2E coverage for the message and copy action per FR-028
+
+## Phase 8: Convergence
+
+- [ ] T040 Add the dark theme support task per SC-012 (missing)
+- [ ] T041 Clarify the Message entity field descriptions per data-model Message (partial)
+- [ ] T042 Document the dark theme token constraints per SiteConfig.theme (partial)
+- [ ] T043 Verify and complete the T034 sub-item coverage per T034 (partial)
+- [ ] T044 Verify and complete the T035 sub-item coverage per T035 (partial)
+- [ ] T045 Verify and complete the T036 sub-item coverage per T036 (partial)
+- [ ] T046 Verify and complete the T037 sub-item coverage per T037 (partial)
+- [ ] T047 Verify and complete the T038 sub-item coverage per T038 (partial)
