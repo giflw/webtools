@@ -924,7 +924,7 @@ function renderResults() {
     // Add "+" button integrated into the result row
     const addButton = document.createElement("button");
     addButton.type = "button";
-    addButton.className = "result-add-button";
+    addButton.className = "result-add-button icon-only-tooltip";
     setButtonContent(addButton, "add", "Add");
     addButton.setAttribute("aria-label", `Add ${result.videoId} to playlist`);
     addButton.title = "Add to playlist";

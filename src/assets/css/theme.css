@@ -353,3 +353,46 @@ p {
     box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
   }
 }
+
+/* Icon-only by default; label appears on hover/focus (and focus/active for touch). */
+.icon-only-tooltip {
+  position: relative;
+}
+
+.icon-only-tooltip .button-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 1px, 1px);
+  white-space: nowrap;
+  border: 0;
+}
+
+.icon-only-tooltip:hover .button-label,
+.icon-only-tooltip:focus-visible .button-label,
+.icon-only-tooltip:focus .button-label,
+.icon-only-tooltip:active .button-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.45rem);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 14rem;
+  height: auto;
+  margin: 0;
+  padding: 0.3rem 0.55rem;
+  overflow: visible;
+  clip: auto;
+  white-space: nowrap;
+  border-radius: 0.35rem;
+  background: #111827;
+  color: #f9fafb;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  z-index: 30;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+}
