@@ -1,50 +1,90 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Webtools Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Static-First, Zero Backend
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+All pages MUST be published as static files built into `_site/` and served on GitHub Pages,
+with no server-side runtime. Every tool MUST run entirely in the visitor's browser using
+standard Web APIs and plain ES modules, with no build step for application JavaScript. The
+repository MUST NOT contain API keys, tokens, private keys, or other secrets, and MUST NOT
+collect, transmit, or store user-entered data on a server.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Rationale: Keeps hosting simple and free of operational and secret-management risk, and
+guarantees that user data never leaves the visitor's browser.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Central Configuration and Catalog Extensibility
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+Site identity and theme tokens MUST live in `src/_data/site.json`, and the tool catalog MUST
+live in `src/_data/tools.json`. Each tool MUST have its own dedicated static page under
+`src/tools/` using the shared base layout. Adding a tool MUST require only that page and one
+catalog entry, with no changes to the shared layout or theme.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Rationale: A single source of truth for theme and catalog prevents drift across pages and
+keeps the portfolio easy to extend.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Accessibility, Responsive Layout, and Theme Consistency
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Every page and control MUST be keyboard operable, have visible labels, and expose
+validation and status messages to assistive technologies. Text MUST meet WCAG 2.1 AA
+contrast in both light and dark themes, and every page MUST render without horizontal
+scrolling from 360 px through 1920 px. The shared theme MUST follow the system
+`prefers-color-scheme` preference; any page-specific palette MUST remain within its
+declared scope and contrast rules.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Rationale: Makes the site usable on mobile and desktop by keyboard and assistive technology
+users, in both light and dark environments.
+
+### IV. Test-First Verification
+
+Pure logic MUST have Node built-in test runner (`node --test`) unit tests, and user journeys
+MUST have Playwright Chromium E2E tests. Automated tests MUST mock external endpoints and
+MUST NOT depend on third-party service availability. `npm test` (unit tests, E2E tests, and
+Eleventy build) MUST pass before merge, and CI MUST run the same verification on pull
+requests.
+
+Rationale: Deterministic, offline-capable tests catch regressions before publication and keep
+third-party outages from breaking the build.
+
+### V. Privacy and Safe Rendering
+
+User-entered text and remote API strings MUST be rendered with DOM text APIs (`textContent`)
+or auto-escaped templates, never raw `innerHTML`. URLs derived from user input MUST be
+protocol-validated (`http:` or `https:`), video identifiers MUST be validated before use in
+iframe URLs, and external links opening a new tab MUST use `rel="noopener noreferrer"`.
+User input MUST remain in memory for the session only.
+
+Rationale: Prevents script injection and side effects from untrusted URLs or third-party
+content without introducing a backend.
+
+## Additional Constraints (Security, Tooling, and Deployment)
+
+- Stack: Eleventy 3.2.0 with Nunjucks, plain ES-module JavaScript, Node >= 22, and Playwright
+  1.66.1 for verification. New runtime dependencies MUST be justified in the feature plan.
+- Deployment: `.github/workflows/pages.yml` builds with `BASE_PATH=/webtools/`, uses least-
+  privilege Pages permissions, and deploys `_site/` from `main` only. Pull requests MUST be
+  verify-only.
+- External boundaries: tools may contact only documented public endpoints (for example,
+  YouTube links, Invidious's official public instances list, and the selected Invidious
+  instance). Failures MUST produce clear user-facing fallbacks while keeping other tools
+  usable.
+
+## Development Workflow and Quality Gates
+
+- Features MUST be governed by Spec Kit artifacts under `specs/` and `.specify/`, with
+  requirements traced to tasks and tests before implementation.
+- Before release, run `npm test` and `BASE_PATH=/webtools/ npm run build`, and confirm all
+  internal links and assets resolve under both `/` and `/webtools/`.
+- Every change MUST pass a security and privacy check: no secrets, no unsafe DOM sinks, no
+  unvalidated user-controlled URLs, and no storage or analytics.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes conflicting local practices. Amendments MUST record their
+rationale, follow semantic versioning (MAJOR for removing or redefining principles, MINOR for
+new principles or materially expanded guidance, PATCH for clarifications), and include a
+compliance check of existing code against the amended rules. Pull request reviews MUST verify
+compliance with these principles; any intentional deviation MUST be justified in the
+feature's `plan.md` before implementation.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-31 | **Last Amended**: 2026-12-31
