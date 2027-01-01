@@ -14,6 +14,7 @@ import {
   searchVideos,
   selectDefaultInstance,
 } from "./lib/invidious.js";
+import { STATIC_INVIDIOUS_INSTANCES } from "./lib/invidious-instances.static.js";
 import { buildShareMessage, buildShareTargets } from "./lib/share.js";
 import { closeTabByKey, selectOrCreateTab } from "./lib/search-tabs.js";
 
@@ -149,7 +150,8 @@ const embeddedState = {
   open: true,
   instancesStatus: "idle",
   instancesError: null,
-  instances: [],
+  instances: Array.isArray(STATIC_INVIDIOUS_INSTANCES) ? [...STATIC_INVIDIOUS_INSTANCES] : [],
+  instancesSource: "static",
   selectedHost: null,
   searchQuery: "",
   browseMode: "idle",
@@ -159,7 +161,7 @@ const embeddedState = {
   currentVideo: null,
   playerStatus: "idle",
   searchTabs: [], // [{query, results, resultsStatus, resultsError}, ...]
-  activeTabIndex: -1, // -1 means showing all results together
+  activeTabIndex: -1,
 };
 
 let instancesRequestId = 0;
@@ -473,7 +475,6 @@ function renderInstances() {
       "Could not load the public Invidious instances list.";
     instancesError.hidden = false;
   } else {
-    instancesError.hidden = true;
     hostSelect.replaceChildren();
     for (const instance of embeddedState.instances) {
       const option = document.createElement("option");
@@ -486,14 +487,38 @@ function renderInstances() {
     }
     hostSelect.disabled = embeddedState.instances.length === 0;
     const count = embeddedState.instances.length;
-    instancesStatus.textContent = `Loaded ${count} public ${count === 1 ? "instance" : "instances"}.`;
+    const fromStatic = embeddedState.instancesSource !== "dynamic";
+    instancesStatus.textContent = fromStatic
+      ? `Using ${count} built-in ${count === 1 ? "instance" : "instances"}.`
+      : `Loaded ${count} public ${count === 1 ? "instance" : "instances"}.`;
+    if (embeddedState.instancesError) {
+      instancesErrorText.textContent = embeddedState.instancesError;
+      instancesError.hidden = false;
+    } else if (fromStatic) {
+      instancesErrorText.textContent = "Could not refresh the public Invidious instances list. Using the built-in list.";
+      instancesError.hidden = false;
+    } else {
+      instancesError.hidden = true;
+    }
   }
   updateBrowseButtons();
 }
 
+function ensureInstances() {
+  if (!Array.isArray(embeddedState.instances) || embeddedState.instances.length === 0) {
+    embeddedState.instances = Array.isArray(STATIC_INVIDIOUS_INSTANCES) ? [...STATIC_INVIDIOUS_INSTANCES] : [];
+    embeddedState.instancesSource = "static";
+  }
+  if (!embeddedState.selectedHost && embeddedState.instances.length > 0) {
+    const defaultInstance = selectDefaultInstance(embeddedState.instances);
+    embeddedState.selectedHost = defaultInstance ? defaultInstance.uri : null;
+  }
+}
+
 async function loadInstances() {
   const requestId = ++instancesRequestId;
-  embeddedState.instancesStatus = "loading";
+  ensureInstances();
+  embeddedState.instancesStatus = embeddedState.instances.length > 0 ? "ready" : "loading";
   embeddedState.instancesError = null;
   renderInstances();
 
@@ -504,6 +529,7 @@ async function loadInstances() {
     embeddedState.instances = instances;
     embeddedState.instancesStatus = "ready";
     embeddedState.instancesError = null;
+    embeddedState.instancesSource = "dynamic";
 
     const currentIsPresent = instances.some(
       (instance) => instance.uri === embeddedState.selectedHost,
@@ -516,6 +542,18 @@ async function loadInstances() {
     syncTermsFromEntries();
   } catch {
     if (requestId !== instancesRequestId) return;
+    ensureInstances();
+    if (embeddedState.instances.length > 0) {
+      embeddedState.instancesStatus = "ready";
+      embeddedState.instancesError = null;
+      embeddedState.instancesSource = "static";
+      renderInstances();
+      // Keep a subtle status; selector remains usable with static fallback.
+      const count = embeddedState.instances.length;
+      instancesStatus.textContent = `Using ${count} built-in ${count === 1 ? "instance" : "instances"}. Could not refresh the public list.`;
+      syncTermsFromEntries();
+      return;
+    }
     embeddedState.instances = [];
     embeddedState.instancesStatus = "error";
     embeddedState.instancesError =
@@ -725,20 +763,13 @@ function renderResults() {
 
   // If we have tabs, render tab bar
   if (embeddedState.searchTabs.length > 0) {
+    if (embeddedState.activeTabIndex < 0 || embeddedState.activeTabIndex >= embeddedState.searchTabs.length) {
+      embeddedState.activeTabIndex = 0;
+    }
     const tabsContainer = document.createElement("div");
     tabsContainer.className = "search-tabs";
     tabsContainer.setAttribute("role", "tablist");
     tabsContainer.setAttribute("aria-label", "Search result tabs");
-
-    const allButton = document.createElement("button");
-    allButton.setAttribute("role", "tab");
-    allButton.setAttribute("aria-selected", String(embeddedState.activeTabIndex === -1));
-    allButton.textContent = "All";
-    allButton.addEventListener("click", () => {
-      embeddedState.activeTabIndex = -1;
-      renderResults();
-    });
-    tabsContainer.append(allButton);
 
     embeddedState.searchTabs.forEach((tab, index) => {
       const wrapper = document.createElement("div");
@@ -1005,6 +1036,10 @@ async function runBrowse(mode, query = "", tab = null) {
     tab.resultsStatus = "loading";
     tab.resultsError = null;
   } else {
+    if (mode === "trending") {
+      embeddedState.searchTabs = [];
+      embeddedState.activeTabIndex = -1;
+    }
     embeddedState.browseMode = mode;
     if (mode === "search") embeddedState.searchQuery = query;
     embeddedState.results = [];
@@ -1078,20 +1113,23 @@ function syncTermsFromEntries() {
 
 async function runTermSearches(terms) {
   const generation = ++termSearchGeneration;
-  cancelResultsRequest();
 
   if (terms.length === 0) {
     embeddedState.searchTabs = [];
     embeddedState.activeTabIndex = -1;
-    if (embeddedState.browseMode !== "trending") {
-      embeddedState.browseMode = "search";
-      embeddedState.resultsStatus = "idle";
-      embeddedState.resultsError = null;
+    if (embeddedState.browseMode === "trending") {
+      renderResults();
+      return;
     }
+    cancelResultsRequest();
+    embeddedState.browseMode = "search";
+    embeddedState.resultsStatus = "idle";
+    embeddedState.resultsError = null;
     renderResults();
     return;
   }
 
+  cancelResultsRequest();
   embeddedState.browseMode = "search";
 
   embeddedState.searchTabs = terms.map((query) => ({
@@ -1161,6 +1199,7 @@ retryInstancesButton.addEventListener("click", () => {
 
 trendingButton.addEventListener("click", () => {
   if (!embeddedState.selectedHost) return;
+  embeddedState.searchTabs = [];
   embeddedState.activeTabIndex = -1;
   runBrowse("trending");
 });

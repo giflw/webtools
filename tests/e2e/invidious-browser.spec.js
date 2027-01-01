@@ -393,7 +393,7 @@ test("embedded mode handles empty query, empty results, errors with retry, and n
   expect(alpha.getBoomCalls()).toBeGreaterThanOrEqual(2);
 });
 
-test("instance list failure shows retry and keeps the manual playlist form usable", async ({ page }) => {
+test("instance list failure falls back to static instances and keeps the manual playlist form usable", async ({ page }) => {
   const instances = await mockInstances(page, { failFirst: true, delayMs: 50 });
 
   await page.goto("/tools/playlist-builder/");
@@ -401,6 +401,7 @@ test("instance list failure shows retry and keeps the manual playlist form usabl
   const title = page.getByLabel("Playlist title");
   const entries = page.getByLabel("YouTube links or video IDs");
   const playlistUrl = page.getByLabel("Generated playlist link");
+  const host = page.getByLabel("Invidious instance");
 
   await title.fill("Still Works");
   await entries.fill(VIDEO_A);
@@ -408,26 +409,18 @@ test("instance list failure shows retry and keeps the manual playlist form usabl
     `https://www.youtube.com/watch_videos?video_ids=${VIDEO_A}&title=Still%20Works`,
   );
 
+  // Static fallback keeps the selector usable when dynamic load fails.
+  await expect(host).toBeEnabled();
+  await expect(host.locator("option")).not.toHaveCount(0);
+  await expect(page.locator("#instances-error")).toBeVisible();
+  await expect(page.locator("#instances-error")).toContainText("built-in list");
+  await expect(page.getByRole("button", { name: "Retry loading instances" })).toBeVisible();
 
-  const instancesError = page.locator("#instances-error");
-  await expect(instancesError).toBeVisible();
-  await expect(instancesError).toContainText("Could not load the public Invidious instances list.");
-  const retryButton = page.getByRole("button", { name: "Retry loading instances" });
-  await expect(retryButton).toBeVisible();
-
-  const host = page.getByLabel("Invidious instance");
-  await expect(host).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Browse trending" })).toBeDisabled();
-
-  await entries.fill(`${VIDEO_A}\n${VIDEO_B}`);
-  await expect(playlistUrl).toHaveValue(
-    `https://www.youtube.com/watch_videos?video_ids=${VIDEO_A},${VIDEO_B}&title=Still%20Works`,
-  );
-
-  await retryButton.click();
+  // Retry still attempts dynamic load; on success it replaces with the dynamic list.
+  await page.getByRole("button", { name: "Retry loading instances" }).click();
   await expect(host).toBeEnabled();
   await expect(host).toHaveValue(ALPHA_URI);
-  await expect(instancesError).toBeHidden();
+  await expect(page.locator("#instances-error")).toBeHidden();
   expect(instances.getCalls()).toBe(2);
 });
 
@@ -512,24 +505,21 @@ test("embedded trending shows an empty state when the instance returns no videos
   await expect(trendingButton).toBeEnabled();
 });
 
-test("empty official instances list shows no fabricated hosts and retry recovers", async ({ page }) => {
+test("empty official instances list falls back to static instances and retry recovers dynamic list", async ({ page }) => {
   const instances = await mockInstances(page, { emptyFirst: true });
 
   await page.goto("/tools/playlist-builder/");
 
   const host = page.getByLabel("Invidious instance");
-  const instancesError = page.locator("#instances-error");
-  await expect(instancesError).toBeVisible();
-  await expect(instancesError).toContainText("Could not load the public Invidious instances list.");
-  await expect(host).toBeDisabled();
-  await expect(host.locator("option")).toHaveCount(1);
-  await expect(host.locator("option")).toHaveText("No instances available");
+  await expect(host).toBeEnabled();
+  await expect(host.locator("option")).not.toHaveCount(0);
+  await expect(page.locator("#instances-error")).toBeVisible();
 
   await page.getByRole("button", { name: "Retry loading instances" }).click();
   await expect(host).toBeEnabled();
   await expect(host).toHaveValue(ALPHA_URI);
   await expect(host.locator("option")).toHaveCount(3);
-  await expect(instancesError).toBeHidden();
+  await expect(page.locator("#instances-error")).toBeHidden();
   expect(instances.getCalls()).toBe(2);
 });
 
@@ -696,7 +686,8 @@ test("unrecognized lines are searched as individual Invidious terms with manual 
   const tablist = page.getByRole("tablist", { name: "Search result tabs" });
   await expect(tablist.getByRole("tab", { name: "lofi" })).toBeVisible({ timeout: 5000 });
   await expect(tablist.getByRole("tab", { name: "chill" })).toBeVisible({ timeout: 5000 });
-  await expect(tablist.getByRole("tab")).toHaveCount(3); // All + 2 terms
+  await expect(tablist.getByRole("tab", { name: "All" })).toHaveCount(0);
+  await expect(tablist.getByRole("tab")).toHaveCount(2);
 
   // No video is added automatically
   await expect(playlistUrl).toHaveValue(expectedInitialUrl);
@@ -716,7 +707,7 @@ test("unrecognized lines are searched as individual Invidious terms with manual 
   // Removing an unrecognized line removes its search term tab
   await entries.fill([VIDEO_B, "lofi"].join("\n"));
   await expect(tablist.getByRole("tab", { name: "chill" })).toHaveCount(0, { timeout: 5000 });
-  await expect(tablist.getByRole("tab")).toHaveCount(2);
+  await expect(tablist.getByRole("tab")).toHaveCount(1);
 });
 
 test("tab close buttons, auto-close chip, and per-entry search button manage result tabs", async ({ page }) => {
@@ -760,7 +751,7 @@ test("tab close buttons, auto-close chip, and per-entry search button manage res
   const searchEntry = page.getByRole("button", { name: "Search chill in Invidious" });
   await expect(searchEntry).toBeVisible();
   await expect(page.getByRole("button", { name: "Remove Alpha Lofi One from playlist" })).toBeVisible();
-  await page.getByRole("tab", { name: "All" }).click();
+  await expect(tablist.getByRole("tab", { name: "All" })).toHaveCount(0);
   await searchEntry.click();
   await expect(tablist.getByRole("tab", { name: "chill" })).toHaveCount(1);
   await expect(tablist.getByRole("tab", { name: "chill" })).toHaveAttribute("aria-selected", "true");
