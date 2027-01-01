@@ -212,7 +212,7 @@ test("manual form is keyboard operable and clear resets the draft", async ({ pag
 
 const INSTANCES_URL = "https://api.invidious.io/instances.json?sort_by=type,users";
 
-test("message joins search terms with a blank line and appends the playlist link, and Copy message copies it", async ({ page }) => {
+test("message joins search terms line by line and appends the playlist link after a blank line, and Copy message copies it", async ({ page }) => {
   await page.addInitScript(() => {
     window.__clipboardText = null;
     Object.defineProperty(navigator, "clipboard", {
@@ -241,7 +241,7 @@ test("message joins search terms with a blank line and appends the playlist link
   await entries.fill(ID_A);
 
   const expectedLink = buildExpectedUrl([ID_A], "Road Trip");
-  const expectedMessage = `alpha\n\nbeta\n\n${expectedLink}`;
+  const expectedMessage = `alpha\nbeta\n\n${expectedLink}`;
 
   const message = page.locator("#message");
   await expect(message).toBeVisible();

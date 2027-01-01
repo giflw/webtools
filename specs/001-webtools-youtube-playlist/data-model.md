@@ -93,12 +93,13 @@ The message shown on the tool page and offered for copying.
 |-------|------|---------------------|
 | `searchTerms` | `string[]` | Non-empty trimmed lines from the search textarea (`parseSearchTerms`) |
 | `parts` | `string[]` | Search terms, followed by the current playlist link when present |
-| `text` | `string` | `parts.join("\n\n")` |
+| `text` | `string` | Search terms joined with `\n`, then a blank line and the playlist link when present |
 
 **Derivation rules**:
 - Search terms come from `parseSearchTerms(searchInput.value)`.
 - The playlist link is the current `playlistUrl` (draft) or the generated link input value.
 - The message is recomputed whenever the search input changes or the playlist link changes.
+- The message places each search term on its own line (terms joined with `\n`) and separates the playlist link from the last term by a blank line.
 - The message block is hidden when the message text is empty.
 
 ### State Transitions (playlist form)

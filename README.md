@@ -104,7 +104,7 @@ https://www.youtube.com/watch_videos?video_ids=<comma-separated IDs>&title=<URL-
 
 Opening it creates a temporary playlist on YouTube with the entered title and does not require sign-in or save a permanent playlist to the visitor's library. If the URL would exceed 2048 characters, generation is blocked with an explanation instead of producing a broken or truncated link.
 
-The tool also builds a message from the search terms (one per line) joined with a blank line, then appends the current generated playlist link. The message is shown on the page, and a **Copy message** button copies it to the clipboard (with a manual copy fallback).
+The tool also builds a message from the search terms (one per line, separated by single newlines), then appends the current generated playlist link after a blank line. The message is shown on the page, and a **Copy message** button copies it to the clipboard (with a manual copy fallback).
 
 ## Embedded Invidious mode and fallbacks
 

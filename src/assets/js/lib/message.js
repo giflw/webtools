@@ -8,9 +8,12 @@ export function createMessage(searchTerms, playlistLink) {
     if (trimmed) parts.push(trimmed);
   }
 
+  let message = parts.join("\n");
+
   if (typeof playlistLink === "string" && playlistLink.trim()) {
-    parts.push(playlistLink.trim());
+    if (message) message += "\n\n";
+    message += playlistLink.trim();
   }
 
-  return parts.join("\n\n");
+  return message;
 }
