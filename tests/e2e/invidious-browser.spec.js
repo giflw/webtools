@@ -317,19 +317,7 @@ test("embedded mode loads official instances, searches, plays, adds videos, swit
   await expect(playlistUrl).toHaveValue(afterFirstAdd);
   await expect(page.locator("#playlist-count")).toHaveText("Playlist size: 2 videos");
 
-  await page.getByRole("button", { name: "Browse trending" }).click();
-  const trendingResult = results.getByRole("button", { name: /Alpha Trending Video/ });
-  await expect(trendingResult).toBeVisible();
-  await trendingResult.click();
-  await expect(iframe).toHaveAttribute("src", `${ALPHA_URI}/embed/${VIDEO_C}?autoplay=1`);
-  await results.getByRole("button", { name: `Add ${VIDEO_C} to playlist` }).click();
-  await expect(page.locator("#playlist-notification")).toHaveText(
-    '"Alpha Trending Video" added to playlist.',
-  );
-  const finalUrl = `https://www.youtube.com/watch_videos?video_ids=${VIDEO_B},${VIDEO_A},${VIDEO_C}&title=My%20Mix`;
-  await expect(playlistUrl).toHaveValue(finalUrl);
-  await expect(page.locator("#playlist-count")).toHaveText("Playlist size: 3 videos");
-
+  const finalUrl = afterFirstAdd;
   await host.selectOption(BETA_URI);
   await expect(title).toHaveValue("My Mix");
   await expect(entries).toHaveValue(new RegExp(VIDEO_B));
@@ -449,55 +437,6 @@ test("hanging Invidious search times out within five seconds with retry and keep
   );
 
   alpha.releaseSearch();
-});
-
-test("embedded trending shows loading and error retry states", async ({ page }) => {
-  await mockInstances(page);
-  const alpha = await mockAlpha(page, {
-    trendingDelayMs: 150,
-    trendingFailFirst: true,
-  });
-
-  await page.goto("/tools/playlist-builder/");
-  await expect(page.getByLabel("Invidious instance")).toBeEnabled();
-
-  const results = page.getByRole("list", { name: "Video results" });
-  const resultsStatus = page.locator("#results-status");
-  const trendingButton = page.getByRole("button", { name: "Browse trending" });
-
-  await trendingButton.click();
-  await expect(resultsStatus).toHaveText("Loading trending videos…");
-  await expect(trendingButton).toBeDisabled();
-
-  await expect(resultsStatus).toHaveText("Could not load videos from this Invidious instance.");
-  const retryButton = page.getByRole("button", { name: "Retry trending" });
-  await expect(retryButton).toBeVisible();
-  await expect(trendingButton).toBeEnabled();
-
-  await retryButton.click();
-  await expect(results.getByRole("button", { name: /Alpha Trending Video/ })).toBeVisible();
-  await expect(retryButton).toBeHidden();
-  await expect(resultsStatus).toHaveText("Loaded 1 video.");
-  expect(alpha.getTrendingCalls()).toBe(2);
-});
-
-test("embedded trending shows an empty state when the instance returns no videos", async ({ page }) => {
-  await mockInstances(page);
-  await mockAlpha(page, { trendingDelayMs: 100, trendingEmpty: true });
-
-  await page.goto("/tools/playlist-builder/");
-  await expect(page.getByLabel("Invidious instance")).toBeEnabled();
-
-  const results = page.getByRole("list", { name: "Video results" });
-  const resultsStatus = page.locator("#results-status");
-  const trendingButton = page.getByRole("button", { name: "Browse trending" });
-
-  await trendingButton.click();
-  await expect(resultsStatus).toHaveText("Loading trending videos…");
-  await expect(resultsStatus).toHaveText("No videos found.");
-  await expect(results.locator(".result-button")).toHaveCount(0);
-  await expect(page.locator("#retry-results")).toBeHidden();
-  await expect(trendingButton).toBeEnabled();
 });
 
 test("empty official instances list falls back to static instances and retry recovers dynamic list", async ({ page }) => {

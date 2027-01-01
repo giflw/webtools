@@ -83,7 +83,7 @@ scripts:
     <div class="embedded-header">
       <div>
         <h2 id="embedded-heading" data-i18n="embedded.heading">Discover with Invidious</h2>
-        <p class="field-help">Public Invidious instances load automatically. Unrecognized lines from the playlist input are searched here, one term per line; pick a result to add it to your playlist, or search and browse trending videos.</p>
+        <p class="field-help">Public Invidious instances load automatically. Unrecognized lines from the playlist input are searched here, one term per line; pick a result to add it to your playlist.</p>
       </div>
     </div>
 
@@ -105,17 +105,13 @@ scripts:
       <!-- Notification toast for playlist feedback -->
       <div id="playlist-notification" class="notification" role="alert" aria-live="polite" hidden></div>
 
-      <div class="form-actions">
-        <button type="button" class="has-icon button secondary" id="trending-button" disabled data-i18n="embedded.trending"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13h10M8 12V3m0 0L4.5 6.5M8 3l3.5 3.5"/></svg></span><span class="button-label">Browse trending</span></button>
-      </div>
-
       <div class="embedded-browser">
         <div class="embedded-results">
           <div class="results-header">
             <h3 data-i18n="embedded.resultsHeading">Results</h3>
             <button type="button" class="has-icon button secondary" id="retry-results" hidden data-i18n="embedded.retryResults"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 3v2.5h2.5"/></svg></span><span class="button-label">Retry search</span></button>
           </div>
-          <p id="results-status" class="status-message" role="status" aria-live="polite" data-i18n="embedded.resultsStatus">Search for videos or browse trending using the selected Invidious instance.</p>
+          <p id="results-status" class="status-message" role="status" aria-live="polite" data-i18n="embedded.resultsStatus">Search for videos using the selected Invidious instance.</p>
           <button type="button" id="auto-close-toggle" class="chip-toggle" role="switch" aria-checked="true">
             <span class="chip-toggle-label" data-i18n="tabs.autoClose">Auto-close tab on add</span>
             <span class="chip-toggle-track" aria-hidden="true">

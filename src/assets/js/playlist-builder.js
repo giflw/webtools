@@ -145,7 +145,6 @@ const instancesStatus = document.querySelector("#instances-status");
 const instancesError = document.querySelector("#instances-error");
 const instancesErrorText = document.querySelector("#instances-error-text");
 const retryInstancesButton = document.querySelector("#retry-instances");
-const trendingButton = document.querySelector("#trending-button");
 const resultsStatus = document.querySelector("#results-status");
 const resultsList = document.querySelector("#video-results");
 const retryResultsButton = document.querySelector("#retry-results");
@@ -461,10 +460,7 @@ function setHostPlaceholder(text) {
 }
 
 function updateBrowseButtons() {
-  const hasHost =
-    Boolean(embeddedState.selectedHost) && embeddedState.instancesStatus === "ready";
-  const busy = embeddedState.resultsStatus === "loading";
-  trendingButton.disabled = !hasHost || busy;
+  // No trending button; search is driven by playlist entry terms.
 }
 
 function renderInstances() {
@@ -838,7 +834,7 @@ function renderResults() {
   if (statusToShow === "idle") {
     if (embeddedState.searchTabs.length === 0) {
       resultsStatus.textContent =
-        "Search for videos or browse trending using the selected Invidious instance.";
+        "Search for videos using the selected Invidious instance.";
     } else {
       resultsStatus.textContent = "";
     }
@@ -847,10 +843,7 @@ function renderResults() {
   }
 
   if (statusToShow === "loading") {
-    resultsStatus.textContent =
-      embeddedState.browseMode === "trending"
-        ? "Loading trending videos…"
-        : "Searching…";
+    resultsStatus.textContent = "Searching…";
     updateBrowseButtons();
     return;
   }
@@ -870,8 +863,7 @@ function renderResults() {
       retryResultsButton.hidden = false;
       retryResultsButton.onclick = () => retryTab(activeTab);
     } else {
-      retryResultsButton.textContent =
-        embeddedState.browseMode === "trending" ? "Retry trending" : "Retry search";
+      retryResultsButton.textContent = "Retry search";
       retryResultsButton.hidden = false;
     }
     updateBrowseButtons();
@@ -1232,22 +1224,10 @@ retryInstancesButton.addEventListener("click", () => {
   loadInstances();
 });
 
-trendingButton.addEventListener("click", () => {
-  if (!embeddedState.selectedHost) return;
-  embeddedState.searchTabs = [];
-  embeddedState.activeTabIndex = -1;
-  runBrowse("trending");
-});
-
 retryResultsButton.addEventListener("click", () => {
-  if (embeddedState.browseMode === "trending") {
-    runBrowse("trending");
-  } else {
-    // Retry all active search tabs
-    embeddedState.searchTabs.forEach((tab) => {
-      runBrowse("search", tab.query);
-    });
-  }
+  embeddedState.searchTabs.forEach((tab) => {
+    runBrowse("search", tab.query, tab);
+  });
 });
 
 function addVideoToPlaylist(video, tabQuery = null) {

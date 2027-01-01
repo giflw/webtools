@@ -35,10 +35,9 @@
     "hostLabel": "Instância do Invidious",
     "hostPlaceholder": "Carregando instâncias…",
     "retryInstances": "Tentar carregar instâncias novamente",
-    "trending": "Ver vídeos em alta",
     "resultsHeading": "Resultados",
     "retryResults": "Tentar pesquisa novamente",
-    "resultsStatus": "Pesquise vídeos ou veja os vídeos em alta usando a instância selecionada.",
+    "resultsStatus": "Pesquise vídeos usando a instância do Invidious selecionada.",
     "disclaimer": "Instâncias públicas do Invidious são serviços de terceiros independentes e podem estar indisponíveis ou bloquear a reprodução incorporada. Os vídeos são reproduzidos em um quadro incorporado e podem falhar ao carregar; escolha outra instância ou abra o vídeo no YouTube se a reprodução falhar."
   },
   "share": {

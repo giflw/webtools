@@ -35,10 +35,9 @@
     "hostLabel": "Invidious instance",
     "hostPlaceholder": "Loading instances…",
     "retryInstances": "Retry loading instances",
-    "trending": "Browse trending",
     "resultsHeading": "Results",
     "retryResults": "Retry search",
-    "resultsStatus": "Search for videos or browse trending using the selected Invidious instance.",
+    "resultsStatus": "Search for videos using the selected Invidious instance.",
     "disclaimer": "Public Invidious instances are independent third-party services and may be unavailable or block embedded playback. Videos play in an embedded frame and may fail to load; choose another instance or open the video on YouTube if playback fails."
   },
   "share": {
